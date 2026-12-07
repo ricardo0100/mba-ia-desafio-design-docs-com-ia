@@ -46,6 +46,7 @@ O endpoint do cliente pode ficar fora do ar, ficar lento ou responder com erro. 
 
 ### Negativas
 
+- A meta de menos de 10s ([09:02] Marcos) vale só para a primeira tentativa. Qualquer evento que entre em retry chega com pelo menos 1 minuto de atraso.
 - O cliente pode receber um evento com até cerca de 15h de atraso, e vai precisar lidar com eventos antigos e duplicados ([ADR-005](ADR-005-entrega-at-least-once-com-x-event-id.md)).
 - O replay é manual: não há reprocessamento automático da DLQ.
 - O cliente não é avisado quando o webhook entra em falha. O alerta por e-mail foi **adiado para uma próxima fase** ([09:37] Larissa).

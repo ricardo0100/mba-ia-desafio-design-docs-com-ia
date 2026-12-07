@@ -46,7 +46,7 @@ O requisito de negócio é entregar em menos de 10 segundos ([09:02] Marcos). O 
 
 ### Positivas
 
-- Atende a meta de menos de 10s com folga ([09:09] Diego).
+- Atende com folga a meta de menos de 10s ([09:09] Diego) na **primeira tentativa de entrega com o cliente disponível**. As retentativas seguem o backoff do [ADR-003](ADR-003-retry-backoff-exponencial-e-dlq.md) e ficam fora dessa meta por definição.
 - O worker é isolado: reinícios e deploys da API não interrompem as entregas.
 - Implementação simples, sem nova dependência, com o mesmo padrão de bootstrap e shutdown de `src/server.ts`.
 
@@ -56,13 +56,16 @@ O requisito de negócio é entregar em menos de 10 segundos ([09:02] Marcos). O 
 - Mais um processo para operar e monitorar em produção.
 - A vazão fica limitada a um único worker.
 - **Limitação conhecida:** a ordem só é garantida por `order_id` e só com single-worker ([09:13] Larissa). Os clientes não pediram ordem global ([09:14] Marcos).
+- **Um cliente lento pode atrasar os outros:** worker único ([09:12] Diego), leitura em lote por ordem de `created_at` ([09:08] Diego) e timeout de 10s por chamada ([09:42] Diego). Se os envios de um lote forem feitos um de cada vez, cada evento de um cliente lento ou fora do ar segura o lote por até 10s e atrasa os eventos de **outros** clientes. Exemplo: 5 eventos de um cliente indisponível na frente da fila atrasam os demais em cerca de 50s, estourando a meta de 10s. A reunião não tratou desse cenário.
+  - *Mitigação proposta (escolha de implementação, não decidida na reunião):* enviar em paralelo os eventos de um lote e manter sequenciais só os do mesmo `order_id`, preservando a ordem por pedido. O detalhamento fica no FDD.
+- Mesmo sem fila acumulada, o pior caso da primeira tentativa pode passar levemente de 10s: até 2s de espera pelo próximo ciclo de polling, somados ao tempo de resposta do cliente, que pode chegar ao timeout de 10s.
 
 ### Trade-off
 
-Aceita-se uma latência de até 2s e uma carga leve de polling em troca de simplicidade e de não depender de recursos que o MySQL não tem. A escala horizontal fica para depois, conscientemente.
+Aceita-se uma latência de até 2s e uma carga leve de polling em troca de simplicidade e de não depender de recursos que o MySQL não tem. A escala horizontal fica para depois, conscientemente. Com um único worker, o isolamento entre clientes depende de como os envios do lote são feitos (ver Negativas).
 
 ## Referências
 
-- Transcrição: [09:08]–[09:14], [09:28], [09:29]–[09:30]
+- Transcrição: [09:08]–[09:14], [09:28], [09:29]–[09:30], [09:42]
 - Código: `src/server.ts`, `src/config/database.ts`, `package.json`
 - Relacionados: [ADR-001](ADR-001-outbox-no-mysql.md), [ADR-003](ADR-003-retry-backoff-exponencial-e-dlq.md)

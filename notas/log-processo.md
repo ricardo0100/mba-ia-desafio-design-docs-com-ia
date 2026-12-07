@@ -33,3 +33,12 @@ Foram gerados 7 ADRs: as 6 decisões principais e 1 secundária (snapshot e filt
 Ajustes:
 - Os caminhos que ainda não existem (`src/worker.ts`, `src/modules/webhooks/...`) foram marcados como "(novo, a criar)", para não violar o critério "nenhum arquivo citado é inexistente".
 - `docs/adrs/README.md` sugeria o padrão `0001-...`. Foi reescrito como índice no padrão `ADR-NNN-...` exigido pelo enunciado.
+
+## Iteração 4 — Revisão crítica do autor: meta de 10s
+
+Pergunta do autor na revisão: "o ADR-007 garante o limite de 10s?". A resposta foi não: a latência é responsabilidade do ADR-002, e a revisão encontrou um furo que a primeira versão não registrava. Com worker único, lote ordenado por `created_at` e timeout de 10s por chamada, envios feitos um de cada vez deixam um cliente lento ou fora do ar atrasar os eventos de todos os outros clientes (ex.: 5 eventos de um cliente indisponível ≈ 50s de atraso).
+
+Ajustes:
+- ADR-002: meta de 10s restrita à "primeira tentativa com o cliente disponível"; nova consequência negativa sobre o cliente lento atrasando os outros, com mitigação marcada como escolha de implementação (paralelizar o lote, sequencial por `order_id`); pior caso de ~11s registrado.
+- ADR-003: explicitado que as retentativas ficam fora da meta de 10s.
+- Pendente para os próximos documentos: o risco entra no PRD e no RFC, e a mitigação é detalhada no FDD.
