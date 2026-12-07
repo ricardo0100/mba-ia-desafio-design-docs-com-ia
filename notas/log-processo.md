@@ -112,3 +112,13 @@ Conteúdo:
 - 11 critérios de aceitação no formato Dado/Quando/Então.
 
 Para manter a fronteira entre os documentos, o PRD descreve o comportamento em linguagem de produto (sem headers, códigos de erro nem tabelas) e aponta para os ADRs e para o FDD quando o leitor precisa do detalhe.
+
+## Iteração 9 — Tracker
+
+O tracker foi montado varrendo seção por seção os 10 documentos, depois validado por script:
+- todo par `[hh:mm] Nome` existe literalmente na transcrição;
+- todo caminho com Fonte `CODIGO` existe no repositório;
+- os 73 IDs explícitos do PRD e do FDD (FR, NFR, AC, CONTRATO, FLUXO, CA, OBJ) têm linha no tracker;
+- não há IDs duplicados.
+
+Itens que o autor preencheu (escolhas de implementação ou interpretações) ficaram com o marcador `[ESCOLHA]` no conteúdo, apontando a fala ou o arquivo que serviu de base. Isso evita apresentar como decisão da reunião o que não foi dito nela.
