@@ -97,7 +97,7 @@ Foram **10 iterações principais**, cada uma registrada em commits no históric
 | 4 | **Requisitos que contradiziam o código ou a reunião,** detectados durante a escrita do FDD | (a) `WEBHOOK_INVALID_URL` não chegaria ao cliente, porque o middleware `validate` transforma todo erro de Zod em `VALIDATION_ERROR`. O código passou a ir em `details`. (b) Rejeitar payload acima de 64 KB na inserção bloquearia a mudança de status do pedido, então a rejeição foi para o worker. (c) "A secret antiga vale 24h" não funciona em webhook de saída sem enviar as duas assinaturas, então o `X-Signature` passou a levar dois valores durante a rotação |
 | 5 | **Arquivos citados que ainda não existem** (`src/worker.ts`, `src/modules/webhooks/`), o que violaria o critério "nenhum arquivo citado é inexistente" | O script de validação acusou os caminhos. Todos foram marcados como "(novo, a criar)" ou *(novo)* |
 | 6 | **Escolhas do autor misturadas com decisões da reunião** | Criei o marcador `[ESCOLHA]` nos documentos e no tracker (30 linhas, 9%). As questões em aberto do RFC foram separadas em "da reunião" (Q1 a Q5) e "surgidas na análise" (Q6 a Q9) |
-| 7 | **Inconsistência no repositório base.** `docs/adrs/README.md` sugeria nomes no formato `0001-...` | Reescrito como índice no padrão `ADR-NNN-...` exigido pelo enunciado |
+| 7 | **Inconsistência no repositório base.** `docs-old/adrs/README.md` sugeria nomes no formato `0001-...` | Reescrito como índice no padrão `ADR-NNN-...` exigido pelo enunciado |
 | 8 | **Uso de emojis** como marcadores | Substituídos por `[ESCOLHA]`, `[ATENCAO]` e `[NOTA]` em todos os arquivos |
 | 9 | **Datas inventadas que contradiziam o próprio PRD.** Os documentos estavam datados de 6 de dezembro, mas o PRD fixava como meta entregar até o fim de novembro, e a transcrição não informa a data | Encontrado na validação final. Os metadados passaram a dizer "Semana da reunião técnica (a transcrição não informa a data)", e os exemplos JSON ganharam uma data neutra |
 | 10 | **Decisão do autor apresentada como fato.** O FDD especificava remoção lógica (soft delete) de webhook, mas a reunião só disse "DELETE pra remover" | Na validação final, perguntei se o enunciado permitia as escolhas `[ESCOLHA]`. Classificamos as escolhas por risco. O soft delete virou proposta a validar, como questão Q9 do RFC, e o README ganhou o parágrafo que explica a convenção |
@@ -110,7 +110,7 @@ O detalhe de cada iteração está em [notas/log-processo.md](notas/log-processo
 .
 ├── README.md                     ← este documento (processo)
 ├── TRANSCRICAO.md                ← fonte: reunião original (não alterada)
-├── docs/
+├── docs-old/
 │   ├── PRD.md                    ← por que e o quê
 │   ├── RFC.md                    ← proposta técnica, alternativas e questões em aberto
 │   ├── FDD.md                    ← como construir
@@ -131,11 +131,11 @@ O detalhe de cada iteração está em [notas/log-processo.md](notas/log-processo
 
 **Ordem sugerida de leitura:**
 
-1. **[PRD](docs/PRD.md):** o problema, quem são os usuários, o escopo (incluindo o que ficou de fora) e as metas.
-2. **[RFC](docs/RFC.md):** a solução em visão de arquitetura, as 7 alternativas descartadas e as 9 questões em aberto.
-3. **[ADRs](docs/adrs/README.md):** o porquê de cada decisão, com alternativas e consequências. Comece pelo ADR-001 (outbox) e pelo ADR-002 (worker).
-4. **[FDD](docs/FDD.md):** a especificação para implementar: fluxos, contratos HTTP, matriz de erros `WEBHOOK_*`, observabilidade e a seção "Integração com o sistema existente".
-5. **[Tracker](docs/TRACKER.md):** consulta transversal para saber de onde veio qualquer item.
+1. **[PRD](docs-old/PRD.md):** o problema, quem são os usuários, o escopo (incluindo o que ficou de fora) e as metas.
+2. **[RFC](docs-old/RFC.md):** a solução em visão de arquitetura, as 7 alternativas descartadas e as 9 questões em aberto.
+3. **[ADRs](docs-old/adrs/README.md):** o porquê de cada decisão, com alternativas e consequências. Comece pelo ADR-001 (outbox) e pelo ADR-002 (worker).
+4. **[FDD](docs-old/FDD.md):** a especificação para implementar: fluxos, contratos HTTP, matriz de erros `WEBHOOK_*`, observabilidade e a seção "Integração com o sistema existente".
+5. **[Tracker](docs-old/TRACKER.md):** consulta transversal para saber de onde veio qualquer item.
 6. **[notas/](notas/):** opcional. Mostra o mapeamento bruto e a evolução do trabalho.
 
 **Convenções usadas nos documentos:**

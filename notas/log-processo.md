@@ -20,7 +20,7 @@ Achados que exigiram cuidado:
 - "5 tentativas" com 5 intervalos de backoff é ambíguo
 - `NotFoundError` tem código fixo `NOT_FOUND`, então `WEBHOOK_NOT_FOUND` exige classe nova
 - `secret` não está nos redact paths do Pino
-- `docs/adrs/README.md` sugere nomes `0001-...`, mas o enunciado exige `ADR-NNN-...`
+- `docs-old/adrs/README.md` sugere nomes `0001-...`, mas o enunciado exige `ADR-NNN-...`
 
 ## Iteração 2 — Resolução de ambiguidades
 
@@ -32,7 +32,7 @@ Foram gerados 7 ADRs: as 6 decisões principais e 1 secundária (snapshot e filt
 
 Ajustes:
 - Os caminhos que ainda não existem (`src/worker.ts`, `src/modules/webhooks/...`) foram marcados como "(novo, a criar)", para não violar o critério "nenhum arquivo citado é inexistente".
-- `docs/adrs/README.md` sugeria o padrão `0001-...`. Foi reescrito como índice no padrão `ADR-NNN-...` exigido pelo enunciado.
+- `docs-old/adrs/README.md` sugeria o padrão `0001-...`. Foi reescrito como índice no padrão `ADR-NNN-...` exigido pelo enunciado.
 
 ## Iteração 4 — Revisão crítica do autor: meta de 10s
 

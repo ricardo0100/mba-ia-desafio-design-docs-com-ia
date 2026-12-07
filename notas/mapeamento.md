@@ -115,7 +115,7 @@ Novas tabelas (da reunião): `webhook_endpoints` (config), `webhook_outbox`, `we
 
 ### A10. Outras observações
 
-- `docs/adrs/README.md` sugere nomes `0001-titulo.md`, mas o enunciado exige `ADR-NNN-titulo-em-kebab-case.md` → seguir o enunciado
+- `docs-old/adrs/README.md` sugere nomes `0001-titulo.md`, mas o enunciado exige `ADR-NNN-titulo-em-kebab-case.md` → seguir o enunciado
 - Não existe nada de eventos/fila/notificação no código (vácuo proposital)
 
 ---
