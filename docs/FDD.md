@@ -4,7 +4,7 @@
 | --- | --- |
 | **Autor** | Ricardo Gehrke Filho |
 | **Status** | Pronto para implementação |
-| **Data** | 2026-12-06 |
+| **Data** | Semana da reunião técnica (a transcrição não informa a data) |
 | **Base** | [RFC](RFC.md) · [ADRs](adrs/README.md) · [PRD](PRD.md) · `TRANSCRICAO.md` |
 
 > **Convenção de rastreabilidade.** As decisões da reunião aparecem com `[hh:mm] Nome`. Os detalhes que a reunião deixou em aberto e que este documento fecha aparecem marcados com **[ESCOLHA]** (escolha de implementação). Arquivos que ainda não existem aparecem como *(novo)*.
@@ -161,7 +161,7 @@ Em `Customer`, entra o campo de relação `webhooks WebhookEndpoint[]`. É uma r
 
 - **Uma linha na outbox por par (evento, webhook)**, com o mesmo `eventId` em todas as linhas do mesmo evento ([ADR-007](adrs/ADR-007-payload-snapshot-e-filtro-na-insercao.md)).
 - **`events` como `Json`.** O MySQL não tem array nativo. O filtro é feito em memória, porque um customer tem poucos endpoints.
-- **Soft delete (`deletedAt`) no endpoint.** Preserva o histórico de entregas e a evidência da DLQ.
+- **Soft delete (`deletedAt`) no endpoint: proposta a validar com o time.** A reunião só definiu "DELETE pra remover" ([09:33] Bruno). A remoção lógica preserva o histórico de entregas e a evidência da DLQ, que a remoção física apagaria em cascata (RFC Q9).
 - **Secret recuperável.** Ela é necessária para calcular o HMAC. A proteção em repouso fica para a revisão de segurança (RFC Q8, [09:46] Sofia).
 - **Retenção.** `webhook_deliveries` cresce como a outbox. O endpoint expõe só as últimas 100 entregas ([09:34] Marcos), e a retenção fica fora do escopo.
 
@@ -359,8 +359,8 @@ Response `201 Created`. A secret é gerada pelo sistema e devolvida ([09:31] Mar
   "events": ["SHIPPED", "DELIVERED"],
   "active": true,
   "secret": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-  "createdAt": "2026-12-06T13:00:00.000Z",
-  "updatedAt": "2026-12-06T13:00:00.000Z"
+  "createdAt": "2026-01-15T13:00:00.000Z",
+  "updatedAt": "2026-01-15T13:00:00.000Z"
 }
 ```
 
@@ -397,8 +397,8 @@ Response `200 OK`. É paginada com `paginated()` (`src/shared/http/response.ts`)
       "events": ["SHIPPED", "DELIVERED"],
       "active": true,
       "secretRotationExpiresAt": null,
-      "createdAt": "2026-12-06T13:00:00.000Z",
-      "updatedAt": "2026-12-06T13:00:00.000Z"
+      "createdAt": "2026-01-15T13:00:00.000Z",
+      "updatedAt": "2026-01-15T13:00:00.000Z"
     }
   ],
   "pagination": { "page": 1, "pageSize": 20, "total": 1, "totalPages": 1 }
@@ -450,7 +450,7 @@ Response `204 No Content`, sem corpo.
 
 | Status | Quando |
 | --- | --- |
-| 204 | Removido (soft delete) |
+| 204 | Removido (soft delete, proposta a validar: RFC Q9) |
 | 401 | Não autenticado |
 | 404 | `WEBHOOK_NOT_FOUND` |
 
@@ -470,7 +470,7 @@ Response `200 OK`:
 {
   "id": "b3e7c9d2-1f4a-4c8e-9a6b-5d2e8f1a7c30",
   "secret": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
-  "previousSecretExpiresAt": "2026-12-07T15:30:00.000Z"
+  "previousSecretExpiresAt": "2026-01-16T15:30:00.000Z"
 }
 ```
 
@@ -508,7 +508,7 @@ Response `200 OK`. Traz as **últimas 100** tentativas, da mais recente para a m
       "durationMs": 184,
       "errorCode": "WEBHOOK_DELIVERY_HTTP_ERROR",
       "payload": { "event_id": "a4c1f6e2-7b3d-4e9a-8f2c-1d5b6e7a9c03", "event_type": "order.status_changed", "...": "..." },
-      "createdAt": "2026-12-06T14:00:03.210Z"
+      "createdAt": "2026-01-15T14:00:03.210Z"
     }
   ]
 }
@@ -538,7 +538,7 @@ Response `202 Accepted`. O reenvio é assíncrono e quem faz é o worker:
   "outboxId": "7c2e1b9a-3d4f-4a8e-b6c5-9e1d2f3a4b50",
   "eventId": "a4c1f6e2-7b3d-4e9a-8f2c-1d5b6e7a9c03",
   "status": "PENDING",
-  "replayedAt": "2026-12-06T16:10:00.000Z",
+  "replayedAt": "2026-01-15T16:10:00.000Z",
   "replayedById": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d"
 }
 ```
@@ -558,7 +558,7 @@ POST https://api.atlascomercial.com.br/webhooks/oms
 Content-Type: application/json
 X-Event-Id: a4c1f6e2-7b3d-4e9a-8f2c-1d5b6e7a9c03
 X-Webhook-Id: b3e7c9d2-1f4a-4c8e-9a6b-5d2e8f1a7c30
-X-Timestamp: 2026-12-06T14:00:01.512Z
+X-Timestamp: 2026-01-15T14:00:01.512Z
 X-Signature: sha256=5d41402abc4b2a76b9719d911017c592ae2b6f1c3e8d4f7a9b0c1d2e3f4a5b6c
 
 {"event_id":"a4c1f6e2-7b3d-4e9a-8f2c-1d5b6e7a9c03","event_type":"order.status_changed",...}
@@ -586,7 +586,7 @@ X-Signature: sha256=5d41402abc4b2a76b9719d911017c592ae2b6f1c3e8d4f7a9b0c1d2e3f4a
 {
   "event_id": "a4c1f6e2-7b3d-4e9a-8f2c-1d5b6e7a9c03",
   "event_type": "order.status_changed",
-  "timestamp": "2026-12-06T14:00:00.874Z",
+  "timestamp": "2026-01-15T14:00:00.874Z",
   "order_id": "5e8b2c1d-9a7f-4e3b-8c6d-1f2a3b4c5d6e",
   "order_number": "ORD-000123",
   "from_status": "PROCESSING",

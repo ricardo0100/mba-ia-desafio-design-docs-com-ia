@@ -4,7 +4,7 @@
 | --- | --- |
 | **Autor** | Ricardo Gehrke Filho |
 | **Status** | Em revisão |
-| **Data** | 2026-12-06 |
+| **Data** | Semana da reunião técnica (a transcrição não informa a data) |
 | **Revisores** | Larissa (Tech Lead), Marcos (Product Manager), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. de Segurança) |
 | **Origem** | Reunião técnica de quinta-feira, 09:00 (`TRANSCRICAO.md`) |
 | **Documentos relacionados** | [PRD](PRD.md) · [FDD](FDD.md) · [ADRs](adrs/README.md) · [Tracker](TRACKER.md) |
@@ -121,6 +121,7 @@ Esta seção lista só os recursos. Payloads, códigos de status e erros estão 
 | Q6 | **Retentativa e ordem.** Se um evento falha e vai para retentativa, o evento seguinte do mesmo pedido pode chegar antes dele | Aceitar e documentar. O cliente consegue reconciliar pelos campos `from_status`, `to_status` e `timestamp`. Segurar os eventos seguintes poderia travar o pedido por ~15h |
 | Q7 | **Um cliente lento atrasa os outros.** Com um worker só e timeout de 10s, envios feitos um a um deixam um endpoint que não responde atrasar todos os outros | Processar o lote em paralelo agrupado por `webhook_id`, com limite de concorrência. Os envios para o mesmo endpoint continuam em sequência |
 | Q8 | **Proteção da secret no banco.** Ela precisa ser recuperável para assinar os envios, e a reunião não falou em criptografia | Definir na revisão de segurança da Sofia ([09:46] Sofia) |
+| Q9 | **Remoção de webhook: lógica ou física.** A reunião definiu só "DELETE pra remover" ([09:33] Bruno). A remoção física apagaria o histórico de entregas e a evidência da DLQ daquele endpoint | Remoção lógica (`deletedAt`). O endpoint deixa de receber eventos e some das consultas, mas o histórico é preservado |
 
 ## 6. Impacto e riscos
 

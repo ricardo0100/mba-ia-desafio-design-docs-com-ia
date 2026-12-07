@@ -8,7 +8,7 @@ Este tracker liga cada item registrado no pacote de documentos (PRD, RFC, FDD e 
 - **Fonte `CODIGO`:** a Localização é o caminho de um arquivo que existe no repositório.
 - **Marcador `[ESCOLHA]`:** o item foi preenchido pelo autor porque a reunião não o detalhou. A Localização aponta a fala ou o arquivo que serve de base para a escolha.
 
-**Resumo:** 324 itens rastreados, 85% com origem na transcrição e 50 no código. Detalhes na seção [Estatísticas](#estatísticas).
+**Resumo:** 325 itens rastreados, 85% com origem na transcrição e 50 no código. Detalhes na seção [Estatísticas](#estatísticas).
 
 ---
 
@@ -147,6 +147,7 @@ Este tracker liga cada item registrado no pacote de documentos (PRD, RFC, FDD e 
 | RFC-Q-06 | `docs/RFC.md` | Questão em aberto | [ESCOLHA] Retry quebra a ordem por pedido; proposta: aceitar e documentar | TRANSCRICAO | [09:12] Diego; [09:43] Diego |
 | RFC-Q-07 | `docs/RFC.md` | Questão em aberto | [ESCOLHA] Cliente lento atrasa os outros; proposta: paralelo por `webhook_id` | TRANSCRICAO | [09:42] Diego; [09:12] Diego |
 | RFC-Q-08 | `docs/RFC.md` | Questão em aberto | [ESCOLHA] Proteção da secret em repouso, a definir na revisão de segurança | TRANSCRICAO | [09:46] Sofia |
+| RFC-Q-09 | `docs/RFC.md` | Questão em aberto | [ESCOLHA] Remoção de webhook lógica ou física; proposta: lógica, para preservar o histórico | TRANSCRICAO | [09:33] Bruno |
 | RFC-IMP-01 | `docs/RFC.md` | Impacto | Registro do módulo nas rotas e na composição da aplicação | CODIGO | src/routes/index.ts |
 | RFC-IMP-02 | `docs/RFC.md` | Impacto | Novo processo `npm run worker` para operar | TRANSCRICAO | [09:11] Larissa |
 | RFC-IMP-03 | `docs/RFC.md` | Impacto | Clientes documentados no portal sobre deduplicação | TRANSCRICAO | [09:26] Marcos |
@@ -261,7 +262,7 @@ Este tracker liga cada item registrado no pacote de documentos (PRD, RFC, FDD e 
 | FDD-DADOS-04 | `docs/FDD.md` | Modelo de dados | `webhook_dead_letter` com payload, motivo e failedAt | TRANSCRICAO | [09:18] Diego |
 | FDD-DADOS-05 | `docs/FDD.md` | Modelo de dados | `webhook_deliveries` com status, resposta e duração | TRANSCRICAO | [09:34] Marcos |
 | FDD-DADOS-06 | `docs/FDD.md` | Modelo de dados | `events` como array de `OrderStatus` | TRANSCRICAO | [09:33] Marcos |
-| FDD-DADOS-07 | `docs/FDD.md` | Modelo de dados | [ESCOLHA] Soft delete (`deletedAt`) do endpoint | TRANSCRICAO | [09:33] Bruno |
+| FDD-DADOS-07 | `docs/FDD.md` | Modelo de dados | [ESCOLHA] Soft delete (`deletedAt`) do endpoint, proposta a validar (RFC Q9) | TRANSCRICAO | [09:33] Bruno |
 | FDD-DADOS-08 | `docs/FDD.md` | Modelo de dados | IDs da outbox em UUID | TRANSCRICAO | [09:51] Larissa |
 | FDD-FLUXO-01 | `docs/FDD.md` | Fluxo | `publishWebhookEvent(tx, ...)` após o insert no histórico | TRANSCRICAO | [09:41] Bruno; [09:40] Bruno |
 | FDD-FLUXO-02 | `docs/FDD.md` | Fluxo | Worker: polling de 2s, lote, agrupamento por `webhookId` | TRANSCRICAO | [09:09] Diego; [09:08] Diego |
@@ -362,16 +363,16 @@ Este tracker liga cada item registrado no pacote de documentos (PRD, RFC, FDD e 
 
 | Indicador | Valor |
 | --- | --- |
-| Total de linhas | 324 |
-| Fonte `TRANSCRICAO` | 274 (84.6%) |
+| Total de linhas | 325 |
+| Fonte `TRANSCRICAO` | 275 (84.6%) |
 | Fonte `CODIGO` | 50 (15.4%) |
-| Linhas marcadas `[ESCOLHA]` | 29 (9.0%) |
+| Linhas marcadas `[ESCOLHA]` | 30 (9.2%) |
 | IDs explícitos de PRD e FDD (FR, NFR, AC, CONTRATO, FLUXO, CA, OBJ) com linha no tracker | 73 de 73 (100%) |
 
 | Documento | Linhas |
 | --- | --- |
 | docs/PRD.md | 91 |
-| docs/RFC.md | 45 |
+| docs/RFC.md | 46 |
 | ADRs (7 arquivos) | 79 |
 | docs/FDD.md | 109 |
 

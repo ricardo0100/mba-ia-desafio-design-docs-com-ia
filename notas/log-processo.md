@@ -122,3 +122,14 @@ O tracker foi montado varrendo seção por seção os 10 documentos, depois vali
 - não há IDs duplicados.
 
 Itens que o autor preencheu (escolhas de implementação ou interpretações) ficaram com o marcador `[ESCOLHA]` no conteúdo, apontando a fala ou o arquivo que serviu de base. Isso evita apresentar como decisão da reunião o que não foi dito nela.
+
+## Iteração 10 — Validação final contra o enunciado
+
+Um script verificou cada critério de aceite (seções, contagens mínimas, formato dos ADRs, cabeçalho do tracker, prompts do README, código intocado). Todos passaram. O único "[FALHA]" foi um falso negativo do próprio script, que cortava a seção da matriz no subtítulo "### 7.1".
+
+Revisão manual: o autor perguntou se o enunciado permitia as escolhas marcadas com [ESCOLHA]. Conclusão: sim, desde que tenham origem identificável e não se passem por decisão da reunião. O enunciado exige um FDD acionável, mais detalhado que a reunião, e admite decisões secundárias no FDD e alternativas "plausíveis" nos ADRs. As escolhas foram classificadas por risco (detalhe de implementação < resolução de contradição < decisão nova de comportamento).
+
+Ajustes aplicados:
+- **Datas:** os documentos estavam datados de 2026-12-06, depois do prazo de "fim de novembro" citado no próprio PRD, e a transcrição não informa a data. Os metadados passaram a dizer "Semana da reunião técnica (a transcrição não informa a data)", e os exemplos JSON do FDD ganharam uma data neutra.
+- **README:** novo parágrafo explicando a convenção [ESCOLHA] e o motivo dela.
+- **Soft delete:** deixou de aparecer como fato no FDD e virou proposta a validar, como nova questão em aberto Q9 no RFC, com linha no tracker.

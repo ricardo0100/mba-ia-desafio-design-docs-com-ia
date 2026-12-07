@@ -5,7 +5,7 @@
 | **Autor** | Ricardo Gehrke Filho |
 | **Dono do produto** | Marcos (Product Manager) |
 | **Status** | Em revisão |
-| **Data** | 2026-12-06 |
+| **Data** | Semana da reunião técnica (a transcrição não informa a data) |
 | **Revisores** | Larissa (Tech Lead), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. de Segurança) |
 | **Origem** | Reunião técnica de quinta-feira, 09:00 (`TRANSCRICAO.md`) |
 | **Documentos relacionados** | [RFC](RFC.md) · [FDD](FDD.md) · [ADRs](adrs/README.md) · [Tracker](TRACKER.md) |
