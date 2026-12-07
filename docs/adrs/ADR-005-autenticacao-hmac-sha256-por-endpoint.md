@@ -1,7 +1,9 @@
-# ADR-XXX: Assinatura HMAC-SHA256 com secret única por endpoint e rotação com grace period de 24h
+# ADR-005: Assinatura HMAC-SHA256 com secret única por endpoint e rotação com grace period de 24h
 
-**Data:** Desconhecida (reunião técnica de quinta-feira; a transcrição não registra a data)
-**ADRs Relacionados:** contrato HTTP do webhook (payload, headers e timeout) e entrega at-least-once com X-Event-Id (ambos ainda como ADRs potenciais, sem número)
+**Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
+
+> **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 
 ## Status
 
@@ -15,7 +17,11 @@ A secret é compartilhada entre a plataforma e o cliente, e o cliente verifica a
 
 A configuração de cada webhook guarda url, secret, customer_id e estado ativo [09:21] Bruno, confirmado por [09:21] Sofia. A secret é gerada pela plataforma e devolvida na criação do webhook [09:31] Marcos. O customer_id vem no body ou no path, não do JWT, porque o JWT atual representa o usuário operador e não o cliente [09:32] Larissa, [09:32] Bruno.
 
-Questões que a transcrição deixa em aberto: [NEEDS INPUT: como a secret é armazenada em repouso (texto claro ou cifrada)? A transcrição não define]. [NEEDS INPUT: qual mecanismo faz a secret antiga deixar de valer após 24h? A transcrição só diz que "a antiga morre" [09:21] Sofia]. O algoritmo de geração da secret também não foi definido; Sofia pretende revisá-lo com calma antes do deploy [09:46] Sofia.
+### Questões em aberto
+
+- Como a secret é armazenada em repouso (texto claro ou cifrada)? A transcrição não define.
+- Qual mecanismo faz a secret antiga deixar de valer após 24h? A transcrição só diz que "a antiga morre" [09:21] Sofia.
+- O algoritmo de geração da secret não foi definido; Sofia pretende revisá-lo com calma antes do deploy [09:46] Sofia.
 
 ## Direcionadores da Decisão
 

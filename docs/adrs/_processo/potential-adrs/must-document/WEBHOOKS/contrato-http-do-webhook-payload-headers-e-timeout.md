@@ -24,8 +24,8 @@ Payload JSON com `event_id`, `event_type` (`order.status_changed`), `timestamp` 
 ## Evidência encontrada
 
 ### Arquivos-chave (reais)
-- [`src/modules/orders/order.routes.ts`](../../../../../src/modules/orders/order.routes.ts) - `GET /orders/:id`, usado pelo cliente para buscar detalhes.
-- [`src/modules/orders/order.service.ts`](../../../../../src/modules/orders/order.service.ts) - origem dos dados do snapshot (`order`, `fromStatus`, `toStatus`).
+- [`src/modules/orders/order.routes.ts`](../../../../../../src/modules/orders/order.routes.ts) - `GET /orders/:id`, usado pelo cliente para buscar detalhes.
+- [`src/modules/orders/order.service.ts`](../../../../../../src/modules/orders/order.service.ts) - origem dos dados do snapshot (`order`, `fromStatus`, `toStatus`).
 
 ### Alternativas discutidas na reunião
 - **Incluir itens no payload**: rejeitado "pra não inflar" [09:43] Diego.

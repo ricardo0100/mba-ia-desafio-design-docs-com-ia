@@ -1,8 +1,9 @@
-# ADR-XXX: Política de retry com backoff, dead-letter em tabela separada e replay administrativo
+# ADR-003: Política de retry com backoff, dead-letter em tabela separada e replay administrativo
 
-**Módulo:** WEBHOOKS (planejado, ainda sem código; integra HTTP-MW e SHARED)
-**Fonte:** reunião técnica registrada em `docs/context/TRANSCRICAO.md`
-**ADRs relacionados:** ADR-XXX outbox transacional; ADR-XXX entrega at-least-once com X-Event-Id; ADR-XXX reuso de padrões do projeto (numeração a definir, ainda não gerados)
+**Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
+
+> **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 
 ## Status
 
@@ -26,12 +27,12 @@ Decidido o seguinte:
 4. **Replay manual** por endpoint administrativo que recoloca o evento na outbox como pendente [09:18] Diego, [09:35] Diego (rota proposta: `POST /admin/webhooks/dead-letter/:id/replay`).
 5. **Autorização e auditoria do replay.** Exige role ADMIN, reaproveitando o `requireRole` existente [09:36] Larissa, e registra em log quem executou o replay, para auditoria [09:36] Sofia. A justificativa de segurança: mexer na fila de entrega "não é coisa de operador" [09:36] Sofia. O CRUD de configuração aceita qualquer role autenticada por ora [09:37] Sofia.
 
-Questões que permanecem **em aberto** (não decididas na reunião):
+### Questões em aberto
 
-- [NEEDS INPUT: o replay reaproveita o X-Event-Id original ou gera um novo? A transcrição não trata do assunto, e isso afeta a deduplicação do cliente descrita em [09:25] Diego.]
-- [NEEDS INPUT: o que o replay faz com o histórico de tentativas do evento (zera, preserva ou acumula)?]
-- [NEEDS INPUT: como representar a agenda do próximo retry e o estado "falhou" na outbox; a modelagem de colunas não foi discutida.]
-- [NEEDS INPUT: confirmação da semântica de 6 chamadas HTTP (item 2) na revisão do RFC.]
+- O replay reaproveita o X-Event-Id original ou gera um novo? A transcrição não trata do assunto, e isso afeta a deduplicação do cliente descrita em [09:25] Diego.
+- O que o replay faz com o histórico de tentativas do evento (zera, preserva ou acumula)?
+- Como representar a agenda do próximo retry e o estado "falhou" na outbox; a modelagem de colunas não foi discutida.
+- Confirmação da semântica de 6 chamadas HTTP (item 2) na revisão do RFC.
 
 ## Alternativas Consideradas
 

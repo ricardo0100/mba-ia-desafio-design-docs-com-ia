@@ -1,10 +1,9 @@
-# ADR-XXX: Reuso dos padrões do projeto no módulo webhooks
+# ADR-007: Reuso dos padrões do projeto no módulo webhooks
 
-**Status:** Aceito
-**Date:** 2026-12-07
-**Related ADRs:** outbox-transacional-mysql-na-transacao-de-status, politica-retry-backoff-e-dead-letter-com-replay-admin (ADRs potenciais ainda sem número)
+**Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
 
-> Nota: WEBHOOKS é um módulo PLANEJADO, ainda inexistente no código. As afirmações sobre a reunião citam `[hh:mm] Nome` de `docs/context/TRANSCRICAO.md`. Os caminhos de arquivo citados abaixo existem hoje no repositório.
+> **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 
 ## Status
 

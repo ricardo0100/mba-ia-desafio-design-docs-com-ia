@@ -26,8 +26,8 @@ Essa semântica é consequência direta do retry e do worker: um envio pode ter 
 ## Evidência encontrada
 
 ### Arquivos-chave (reais)
-- [`prisma/schema.prisma`](../../../../../prisma/schema.prisma) - PKs UUID `CHAR(36)`; o UUID do evento seguirá o padrão do projeto [09:51] Larissa.
-- [`package.json`](../../../../../package.json) - dependência `uuid` 11.0.3 já presente.
+- [`prisma/schema.prisma`](../../../../../../prisma/schema.prisma) - PKs UUID `CHAR(36)`; o UUID do evento seguirá o padrão do projeto [09:51] Larissa.
+- [`package.json`](../../../../../../package.json) - dependência `uuid` 11.0.3 já presente.
 
 ### Alternativas discutidas na reunião
 - **Exactly-once**: rejeitado; exigiria coordenação dos dois lados e ficaria "muito mais complexo"; at-least-once com event_id "resolve 99% dos casos" [09:25] Diego.

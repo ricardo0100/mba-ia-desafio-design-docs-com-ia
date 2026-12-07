@@ -28,9 +28,9 @@ A DLQ é a tabela separada `webhook_dead_letter`, com payload, motivo da falha e
 ## Evidência encontrada
 
 ### Arquivos-chave (reais)
-- [`src/middlewares/auth.middleware.ts`](../../../../../src/middlewares/auth.middleware.ts) - `requireRole(...roles)` (linha ~49); hoje só usado em `GET /users/:id`, o replay seria o segundo uso.
-- [`src/modules/users/user.routes.ts`](../../../../../src/modules/users/user.routes.ts) - exemplo de uso: `requireRole('ADMIN')`.
-- [`src/shared/logger/index.ts`](../../../../../src/shared/logger/index.ts) - Pino, para o log de auditoria do replay.
+- [`src/middlewares/auth.middleware.ts`](../../../../../../src/middlewares/auth.middleware.ts) - `requireRole(...roles)` (linha ~49); hoje só usado em `GET /users/:id`, o replay seria o segundo uso.
+- [`src/modules/users/user.routes.ts`](../../../../../../src/modules/users/user.routes.ts) - exemplo de uso: `requireRole('ADMIN')`.
+- [`src/shared/logger/index.ts`](../../../../../../src/shared/logger/index.ts) - Pino, para o log de auditoria do replay.
 
 ### Alternativas discutidas na reunião
 - **3 tentativas**: rejeitado; "3 é pouco", uma indisponibilidade matinal esgotaria as tentativas em 30 minutos, e já houve cliente com 2 h de manutenção [09:16] Diego (proposta de Bruno em [09:16] Bruno).

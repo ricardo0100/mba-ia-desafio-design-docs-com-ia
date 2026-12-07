@@ -26,9 +26,9 @@ O ponto de integração é `OrderService.changeStatus`, que abre `this.prisma.$t
 ## Evidência encontrada
 
 ### Arquivos-chave (reais)
-- [`src/modules/orders/order.service.ts`](../../../../../src/modules/orders/order.service.ts) - `changeStatus` (linhas ~126-175): `$transaction`, `tx.order.update`, `tx.orderStatusHistory.create`. A chamada a `publishWebhookEvent(tx, ...)` entraria após o registro de histórico.
-- [`prisma/schema.prisma`](../../../../../prisma/schema.prisma) - receberá os novos modelos (UUID, `@@map` snake_case) e nova migração em `prisma/migrations/`.
-- [`docker-compose.yml`](../../../../../docker-compose.yml) - sem mudança prevista: reuso do MySQL existente [09:07] Diego.
+- [`src/modules/orders/order.service.ts`](../../../../../../src/modules/orders/order.service.ts) - `changeStatus` (linhas ~126-175): `$transaction`, `tx.order.update`, `tx.orderStatusHistory.create`. A chamada a `publishWebhookEvent(tx, ...)` entraria após o registro de histórico.
+- [`prisma/schema.prisma`](../../../../../../prisma/schema.prisma) - receberá os novos modelos (UUID, `@@map` snake_case) e nova migração em `prisma/migrations/`.
+- [`docker-compose.yml`](../../../../../../docker-compose.yml) - sem mudança prevista: reuso do MySQL existente [09:07] Diego.
 
 ### Evidência de código (existente)
 ```ts

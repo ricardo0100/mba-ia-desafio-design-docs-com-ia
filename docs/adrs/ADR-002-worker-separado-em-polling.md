@@ -1,10 +1,9 @@
-# ADR-XXX: Worker em processo separado com polling de 2s e ordenação por order_id (single-worker)
+# ADR-002: Worker em processo separado com polling de 2s e ordenação por order_id (single-worker)
 
-**Status:** Aceito
-**Data:** Quinta-feira, reunião das 09:00 (a data de calendário não consta em `docs/context/TRANSCRICAO.md`); registro gerado em 07-12-2026
-**ADRs Relacionados:** ADR-XXX (outbox transacional no MySQL), ADR-XXX (política de retry, backoff e dead letter). Ambos ainda são ADRs potenciais em `docs/adrs/potential-adrs/must-document/WEBHOOKS/` e não têm número atribuído.
+**Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
 
-> O módulo WEBHOOKS é PLANEJADO e não existe no código. Toda afirmação sobre a reunião cita `[hh:mm] Nome` de `docs/context/TRANSCRICAO.md`. Arquivos marcados como "(planejado)" ainda não existem.
+> **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 
 ## Status
 
@@ -44,10 +43,10 @@ Opção escolhida: worker em processo separado, com polling a cada 2 segundos e 
 - Conexão com o banco: o worker usa um `PrismaClient` separado. "PrismaClient é por processo", com a mesma `DATABASE_URL` e instância nova por ser outro processo Node [09:30] Bruno.
 - Ordenação: com um único worker, o processamento segue `created_at` da outbox, o que dá ordenação implícita por `order_id` [09:12] Diego. Foi "documentada como limitação conhecida": não há garantia de ordenação global, só por `order_id` e enquanto houver um único worker [09:13] Larissa.
 
-Questões que a transcrição deixa em aberto:
+### Questões em aberto
 
-- [PRECISA DE INPUT: tamanho do lote de leitura. Diego disse apenas "batch pequeno" [09:08] Diego, sem definir um valor.]
-- [PRECISA DE INPUT: como o estado "processando" evita que um evento seja lido duas vezes, e como recuperar eventos "processando" órfãos após queda ou reinício do worker. O estado existe na outbox [09:08] Diego, mas o comportamento no shutdown e a recuperação não foram discutidos.]
+- Tamanho do lote de leitura. Diego disse apenas "batch pequeno" [09:08] Diego, sem definir um valor.
+- Como o estado "processando" evita que um evento seja lido duas vezes, e como recuperar eventos "processando" órfãos após queda ou reinício do worker. O estado existe na outbox [09:08] Diego, mas o comportamento no shutdown e a recuperação não foram discutidos.
 
 ## Prós e Contras das Alternativas
 

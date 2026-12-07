@@ -28,10 +28,10 @@ Ordenação: com um único worker, o processamento segue `created_at` da outbox,
 ## Evidência encontrada
 
 ### Arquivos-chave (reais)
-- [`src/server.ts`](../../../../../src/server.ts) - modelo do novo `src/worker.ts` (bootstrap, graceful shutdown SIGINT/SIGTERM) [09:11] Larissa.
-- [`src/config/database.ts`](../../../../../src/config/database.ts) - singleton `PrismaClient`; o worker terá instância própria [09:30] Bruno.
-- [`src/config/env.ts`](../../../../../src/config/env.ts) - `DATABASE_URL` reutilizada.
-- [`package.json`](../../../../../package.json) - receberá o script `worker`.
+- [`src/server.ts`](../../../../../../src/server.ts) - modelo do novo `src/worker.ts` (bootstrap, graceful shutdown SIGINT/SIGTERM) [09:11] Larissa.
+- [`src/config/database.ts`](../../../../../../src/config/database.ts) - singleton `PrismaClient`; o worker terá instância própria [09:30] Bruno.
+- [`src/config/env.ts`](../../../../../../src/config/env.ts) - `DATABASE_URL` reutilizada.
+- [`package.json`](../../../../../../package.json) - receberá o script `worker`.
 
 ### Alternativas discutidas na reunião
 - **Trigger de banco / notificação reativa**: rejeitado; MySQL não tem LISTEN/NOTIFY como o Postgres, e trigger só executa SQL, sem notificar processo externo; teria de "improvisar" escrevendo em arquivo ou chamando endpoint [09:09] Diego. Polling de 2 s atende "abaixo de 10 segundos" [09:09] Diego.

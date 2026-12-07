@@ -27,14 +27,14 @@ Larissa fechou a decisão de "reuso máximo do que já existe": `AppError`, Pino
 ## Evidência encontrada
 
 ### Arquivos-chave (reais)
-- [`src/modules/orders/`](../../../../../src/modules/orders) - modelo de módulo em camadas (`order.controller.ts`, `order.service.ts`, `order.repository.ts`, `order.routes.ts`, `order.schemas.ts`).
-- [`src/shared/errors/app-error.ts`](../../../../../src/shared/errors/app-error.ts) - `AppError(message, statusCode, errorCode, details)`.
-- [`src/shared/errors/http-errors.ts`](../../../../../src/shared/errors/http-errors.ts) - subclasses (`NotFoundError`, `ConflictError`, `InvalidStatusTransitionError`, `InsufficientStockError`...) com códigos estáveis.
-- [`src/shared/logger/index.ts`](../../../../../src/shared/logger/index.ts) - logger Pino.
-- [`src/middlewares/error.middleware.ts`](../../../../../src/middlewares/error.middleware.ts) - mapeia AppError, ZodError e erros Prisma.
-- [`src/middlewares/validate.middleware.ts`](../../../../../src/middlewares/validate.middleware.ts) - validação Zod por rota.
-- [`src/middlewares/auth.middleware.ts`](../../../../../src/middlewares/auth.middleware.ts) - `authenticate` e `requireRole` (linha ~49).
-- [`src/app.ts`](../../../../../src/app.ts) e [`src/routes/index.ts`](../../../../../src/routes/index.ts) - composition root (`buildControllers`, `buildApiRouter`) que receberão o novo módulo.
+- [`src/modules/orders/`](../../../../../../src/modules/orders) - modelo de módulo em camadas (`order.controller.ts`, `order.service.ts`, `order.repository.ts`, `order.routes.ts`, `order.schemas.ts`).
+- [`src/shared/errors/app-error.ts`](../../../../../../src/shared/errors/app-error.ts) - `AppError(message, statusCode, errorCode, details)`.
+- [`src/shared/errors/http-errors.ts`](../../../../../../src/shared/errors/http-errors.ts) - subclasses (`NotFoundError`, `ConflictError`, `InvalidStatusTransitionError`, `InsufficientStockError`...) com códigos estáveis.
+- [`src/shared/logger/index.ts`](../../../../../../src/shared/logger/index.ts) - logger Pino.
+- [`src/middlewares/error.middleware.ts`](../../../../../../src/middlewares/error.middleware.ts) - mapeia AppError, ZodError e erros Prisma.
+- [`src/middlewares/validate.middleware.ts`](../../../../../../src/middlewares/validate.middleware.ts) - validação Zod por rota.
+- [`src/middlewares/auth.middleware.ts`](../../../../../../src/middlewares/auth.middleware.ts) - `authenticate` e `requireRole` (linha ~49).
+- [`src/app.ts`](../../../../../../src/app.ts) e [`src/routes/index.ts`](../../../../../../src/routes/index.ts) - composition root (`buildControllers`, `buildApiRouter`) que receberão o novo módulo.
 
 ### Evidência de código (existente)
 ```ts

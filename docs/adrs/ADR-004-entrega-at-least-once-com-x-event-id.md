@@ -1,10 +1,13 @@
-# ADR-XXX: Entrega at-least-once com idempotência no cliente via X-Event-Id
+# ADR-004: Entrega at-least-once com idempotência no cliente via X-Event-Id
 
-**Status:** Aceito
-**Data:** [PRECISA DE INPUT: data da reunião não consta em docs/context/TRANSCRICAO.md (apenas "quinta-feira"); informar DD-MM-AAAA]
-**ADRs Relacionados:** ADR sobre política de retry, backoff e dead letter com replay admin; ADR sobre contrato HTTP do webhook (payload, headers e timeout) (ambos ainda sem número)
+**Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
 
-> Nota: WEBHOOKS é um módulo PLANEJADO, ainda sem código. As afirmações abaixo vêm da reunião técnica (docs/context/TRANSCRICAO.md), citadas como `[hh:mm] Nome`.
+> **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
+
+## Status
+
+Aceito. Decidido na reunião técnica: "At-least-once com X-Event-Id pra dedup do lado do cliente. Decisão." [09:26] Larissa, e reconfirmado no resumo final [09:48] Larissa, sem objeções [09:49] Diego, [09:49] Bruno.
 
 ## Contexto
 
@@ -63,7 +66,7 @@ Aceita-se transferir ao cliente a obrigação de deduplicação em troca de uma 
 
 ### Questões em aberto
 
-- O replay manual da DLQ reaproveita o mesmo X-Event-Id do evento original? A transcrição não define isso. [PRECISA DE INPUT: definir se o replay reutiliza o X-Event-Id original ou gera um novo; relacionado a [09:18] Diego]
+- O replay manual da DLQ reaproveita o mesmo X-Event-Id do evento original? A transcrição não define isso; o replay recoloca o evento na outbox como pendente [09:18] Diego, mas não diz se com o mesmo identificador.
 
 ## Referências
 

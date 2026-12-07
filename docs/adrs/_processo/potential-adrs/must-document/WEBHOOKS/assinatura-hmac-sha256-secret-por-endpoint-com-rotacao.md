@@ -24,9 +24,9 @@ Como os eventos expõem dados de pedidos a um endpoint fora da infraestrutura, o
 ## Evidência encontrada
 
 ### Arquivos-chave (reais)
-- [`src/shared/logger/index.ts`](../../../../../src/shared/logger/index.ts) - Pino com redaction de segredos (authorization, cookie, password, passwordHash, token, accessToken). Ponto de atenção: a lista de redaction não cobre campos como `secret`; a avaliar ao implementar.
-- [`src/config/env.ts`](../../../../../src/config/env.ts) - padrão de configuração validada com Zod.
-- [`src/middlewares/auth.middleware.ts`](../../../../../src/middlewares/auth.middleware.ts) - JWT carrega `sub/email/role`, sem `customerId`; por isso o `customer_id` vem no body ou no path, e não do JWT [09:32] Larissa, [09:32] Bruno.
+- [`src/shared/logger/index.ts`](../../../../../../src/shared/logger/index.ts) - Pino com redaction de segredos (authorization, cookie, password, passwordHash, token, accessToken). Ponto de atenção: a lista de redaction não cobre campos como `secret`; a avaliar ao implementar.
+- [`src/config/env.ts`](../../../../../../src/config/env.ts) - padrão de configuração validada com Zod.
+- [`src/middlewares/auth.middleware.ts`](../../../../../../src/middlewares/auth.middleware.ts) - JWT carrega `sub/email/role`, sem `customerId`; por isso o `customer_id` vem no body ou no path, e não do JWT [09:32] Larissa, [09:32] Bruno.
 
 ### Alternativas discutidas na reunião
 - **Secret global da plataforma**: rejeitada; vazamento de uma comprometeria todos [09:21] Sofia.

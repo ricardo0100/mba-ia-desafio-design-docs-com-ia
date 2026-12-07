@@ -1,7 +1,9 @@
-# ADR-XXX: Contrato HTTP do webhook (payload enxuto, headers e timeout de 10s)
+# ADR-006: Contrato HTTP do webhook (payload enxuto, headers e timeout de 10s)
 
-**Data:** reunião técnica de quinta-feira, 09:00 (a transcrição não informa a data do calendário)
-**Related ADRs:** ADRs planejados do módulo WEBHOOKS (ainda não gerados): assinatura HMAC-SHA256 com secret por endpoint, entrega at-least-once com X-Event-Id, outbox transacional no MySQL
+**Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
+
+> **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 
 ## Status
 

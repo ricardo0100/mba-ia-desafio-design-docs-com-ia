@@ -1,10 +1,9 @@
-# ADR-XXX: Outbox transacional no MySQL dentro da transação de mudança de status
+# ADR-001: Outbox transacional no MySQL dentro da transação de mudança de status
 
-**Status:** Aceito
-**Data:** Desconhecida (reunião técnica de quinta-feira às 09:00; a transcrição não traz a data do calendário)
-**ADRs Relacionados:** ADR potenciais de worker em polling, política de retry e DLQ, e contrato HTTP do webhook (ainda sem número)
+**Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
 
-> Módulo WEBHOOKS é PLANEJADO e não existe em código. Toda afirmação sobre a decisão vem de `docs/context/TRANSCRICAO.md`, citada como `[hh:mm] Nome`. Arquivos marcados como "(planejado)" ainda não existem.
+> **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 
 ## Status
 
@@ -33,11 +32,11 @@ Pontos decididos:
 
 O `customer_id` dos webhooks é informado no body ou no path, não vem do JWT [09:32] Larissa. Isso é relevante para a resolução dos webhooks do customer no momento da inserção.
 
-### Questões em aberto (a transcrição não responde)
+### Questões em aberto
 
-- [NEEDS INPUT: quais colunas compõem a outbox além do que foi dito (status, `created_at`, payload renderizado e event_id UUID [09:25] Diego)? Nenhuma modelagem completa foi discutida.]
-- [NEEDS INPUT: como a função de publicação localiza os webhooks ativos do customer sem onerar a transação? A reunião só fixou o filtro por status [09:34] Bruno.]
-- [NEEDS INPUT: qual o custo aceitável na latência da mudança de status? Não foi medido nem discutido.]
+- Quais colunas compõem a outbox além do que foi dito (status, `created_at`, payload renderizado e event_id UUID [09:25] Diego)? Nenhuma modelagem completa foi discutida.
+- Como a função de publicação localiza os webhooks ativos do customer sem onerar a transação? A reunião só fixou o filtro por status [09:34] Bruno.
+- Qual o custo aceitável na latência da mudança de status? Não foi medido nem discutido.
 
 ## Alternativas Consideradas
 
