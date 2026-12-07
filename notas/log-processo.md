@@ -42,3 +42,23 @@ Ajustes:
 - ADR-002: meta de 10s restrita à "primeira tentativa com o cliente disponível"; nova consequência negativa sobre o cliente lento atrasando os outros, com mitigação marcada como escolha de implementação (paralelizar o lote, sequencial por `order_id`); pior caso de ~11s registrado.
 - ADR-003: explicitado que as retentativas ficam fora da meta de 10s.
 - Pendente para os próximos documentos: o risco entra no PRD e no RFC, e a mitigação é detalhada no FDD.
+
+## Iteração 5 — Mitigação do cliente lento e ordem com retentativa
+
+O autor pediu uma solução para o cliente lento atrasando os outros. A IA comparou 5 opções contra as restrições da reunião (worker único, polling de 2s, timeout de 10s, ordem por pedido, nenhuma infraestrutura nova):
+- paralelo por pedido;
+- paralelo por endpoint;
+- reduzir o timeout (contradiz [09:42]);
+- vários workers (adiado em [09:13]);
+- circuit breaker (não discutido).
+
+Escolha do autor: paralelo por `webhook_id`, com teto de concorrência e envio sequencial dentro de cada endpoint. Isso isola os clientes e garante no máximo 1 requisição por vez para cada endpoint.
+
+Achado novo na mesma análise: a retentativa quebra a ordem por pedido (um evento reagendado pode chegar depois do seguinte). Escolha do autor: aceitar e documentar, já que o cliente reconcilia por `from_status`, `to_status` e `timestamp`. O ponto vai como questão em aberto para o RFC.
+
+Ajustes no ADR-002:
+- mitigação trocada de "por `order_id`" para "por `webhook_id`", com as alternativas descartadas;
+- nova limitação de ordem com retentativa;
+- decisão 4 restringida a "entregas sem falha".
+
+Pendente: o RFC deve incluir a questão em aberto da ordem com retentativa; o FDD deve detalhar o algoritmo, o teto de concorrência e o tamanho do lote.
