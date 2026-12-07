@@ -47,6 +47,7 @@ Opção escolhida: worker em processo separado, com polling a cada 2 segundos e 
 
 - Tamanho do lote de leitura. Diego disse apenas "batch pequeno" [09:08] Diego, sem definir um valor.
 - Como o estado "processando" evita que um evento seja lido duas vezes, e como recuperar eventos "processando" órfãos após queda ou reinício do worker. O estado existe na outbox [09:08] Diego, mas o comportamento no shutdown e a recuperação não foram discutidos.
+- As chamadas HTTP de um lote são feitas uma de cada vez ou várias ao mesmo tempo dentro do mesmo processo? A reunião não definiu. Fazer em paralelo reduziria o bloqueio por cliente lento (ver Consequências negativas), mas precisa preservar a ordem por `order_id` [09:13] Larissa, por exemplo mantendo sequenciais os eventos de um mesmo pedido. Fica como questão para a revisão do RFC.
 
 ## Prós e Contras das Alternativas
 
@@ -69,12 +70,13 @@ Opção escolhida: worker em processo separado, com polling a cada 2 segundos e 
 
 ### Positivas
 
-- O requisito de menos de 10 segundos é atendido com folga: o pior caso de polling é 2 segundos [09:10] Larissa. O limite de 10 segundos para o cliente [09:02] Marcos não é afetado pelo intervalo de leitura.
+- O intervalo de polling consome no máximo 2 segundos do orçamento de 10 segundos considerado "tempo real" [09:10] Larissa, [09:02] Marcos. Essa folga vale enquanto os endpoints dos clientes respondem rápido; com clientes lentos, ver a primeira consequência negativa.
 - O ciclo de vida do worker fica independente da API, e o processo reaproveita o banco e a stack existentes [09:11] Diego.
 - Cada cliente recebe os eventos de um mesmo pedido em ordem, que é o que os clientes pedem [09:14] Marcos.
 
 ### Negativas
 
+- **Bloqueio por cliente lento (head-of-line blocking).** Com um único worker processando em ordem de `created_at` [09:12] Diego e timeout de 10 s por chamada [09:42] Diego, se as chamadas de um lote forem feitas uma de cada vez, um cliente que segura a requisição atrasa todos os eventos que estão atrás dele, inclusive de outros clientes, em até 10 s por tentativa. Dois eventos de um cliente lento no mesmo lote já levam os demais além dos 10 s de "tempo real" [09:02] Marcos. É o mesmo efeito que motivou descartar o envio síncrono ("qualquer cliente lento vai travar" [09:04] Bruno), agora deslocado para dentro do worker. O backoff (primeiro retry só após 1 minuto [09:17] Diego) reduz a repetição, mas não elimina o problema quando um cliente tem muitos pedidos mudando de status ao mesmo tempo, cenário levantado em [09:38] Diego. A reunião não discutiu esse efeito; ele foi identificado na revisão deste ADR.
 - O sistema passa a ter um segundo processo, com entry-point, script e `PrismaClient` próprios [09:11] Larissa [09:30] Bruno.
 - Subir mais de um worker quebra a garantia de ordem por pedido [09:12] Diego. A operação precisa saber disso.
 - Não há ordenação global, e isso é uma limitação conhecida [09:13] Larissa.

@@ -45,7 +45,7 @@ Não houve discussão de outros valores de timeout nem de alternativas para os n
 
 - Payload pequeno, que reduz tamanho e a exposição de dados de pedidos para fora da infraestrutura (inferência a partir de [09:19] Sofia e [09:43] Diego, não afirmada literalmente na reunião).
 - O cliente consegue deduplicar por `X-Event-Id` [09:25] Diego, distinguir entre seus cadastros por `X-Webhook-Id` [09:44] Sofia e detectar replay por `X-Timestamp` [09:44] Diego.
-- Um cliente lento não prende o worker indefinidamente: após 10 s a tentativa falha e segue o fluxo de retry [09:42] Diego.
+- Um cliente lento não prende o worker indefinidamente: após 10 s a tentativa falha e segue o fluxo de retry [09:42] Diego. Ainda assim, cada tentativa contra um cliente lento pode ocupar o worker por até 10 s e atrasar os eventos de outros clientes; esse efeito está registrado nas consequências negativas do [ADR-002](ADR-002-worker-separado-em-polling.md).
 - O evento reflete o estado do pedido no momento da mudança, mesmo que o pedido seja alterado depois [09:52] Larissa.
 
 ### Negativas
