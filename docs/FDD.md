@@ -7,7 +7,7 @@
 | **Data** | 2026-12-06 |
 | **Base** | [RFC](RFC.md) · [ADRs](adrs/README.md) · [PRD](PRD.md) · `TRANSCRICAO.md` |
 
-> **Convenção de rastreabilidade.** As decisões da reunião aparecem com `[hh:mm] Nome`. Os detalhes que a reunião deixou em aberto e que este documento fecha aparecem como **🔧 Escolha de implementação**. Arquivos que ainda não existem aparecem como *(novo)*.
+> **Convenção de rastreabilidade.** As decisões da reunião aparecem com `[hh:mm] Nome`. Os detalhes que a reunião deixou em aberto e que este documento fecha aparecem marcados com **[ESCOLHA]** (escolha de implementação). Arquivos que ainda não existem aparecem como *(novo)*.
 
 ---
 
@@ -115,7 +115,7 @@ model WebhookOutbox {
 
   @@index([status])                    // [09:08] Diego
   @@index([createdAt])                 // [09:08] Diego
-  @@index([status, nextAttemptAt])     // 🔧 leitura de pendentes vencidos
+  @@index([status, nextAttemptAt])     // [ESCOLHA] leitura de pendentes vencidos
   @@index([eventId])
   @@map("webhook_outbox")
 }
@@ -145,7 +145,7 @@ model WebhookDelivery {
   attempt        Int
   success        Boolean
   responseStatus Int?
-  responseBody   String?  @db.Text      // 🔧 truncado em 2 KB
+  responseBody   String?  @db.Text      // [ESCOLHA] truncado em 2 KB
   durationMs     Int
   errorCode      String?  @db.VarChar(64)
   createdAt      DateTime @default(now())
@@ -157,7 +157,7 @@ model WebhookDelivery {
 
 Em `Customer`, entra o campo de relação `webhooks WebhookEndpoint[]`. É uma relação virtual do Prisma e não cria coluna em `customers`.
 
-**🔧 Escolhas de modelagem:**
+**[ESCOLHA] Escolhas de modelagem:**
 
 - **Uma linha na outbox por par (evento, webhook)**, com o mesmo `eventId` em todas as linhas do mesmo evento ([ADR-007](adrs/ADR-007-payload-snapshot-e-filtro-na-insercao.md)).
 - **`events` como `Json`.** O MySQL não tem array nativo. O filtro é feito em memória, porque um customer tem poucos endpoints.
@@ -218,7 +218,7 @@ loop:
     5. aguardar 2s e repetir                             -- [09:09] Diego
 ```
 
-**🔧 Parâmetros** (constantes em `webhook.constants.ts` *(novo)*):
+**[ESCOLHA] Parâmetros** (constantes em `webhook.constants.ts` *(novo)*):
 
 | Constante | Valor | Justificativa |
 | --- | --- | --- |
@@ -229,7 +229,7 @@ loop:
 | `MAX_PAYLOAD_BYTES` | 65536 | [09:24] Diego |
 | `RETRY_DELAYS` | 1m, 5m, 30m, 2h, 12h | [09:17] Diego |
 
-**🔧 Detalhes do loop:**
+**[ESCOLHA] Detalhes do loop:**
 
 - O próximo ciclo só é agendado com `setTimeout` depois que o anterior termina. Assim os ciclos nunca se sobrepõem.
 - Agrupar por `webhookId` faz cada endpoint receber no máximo 1 requisição por vez, e um endpoint lento só atrasa os próprios eventos (OBJ-03).
@@ -251,7 +251,7 @@ entregar(evento):
   caso contrário → tratarFalha(evento, código)                                                  -- FDD-FLUXO-04
 ```
 
-**🔧 Detalhes da entrega:**
+**[ESCOLHA] Detalhes da entrega:**
 
 - O HTTP usa o `fetch` nativo do Node ≥ 20 (`package.json` → `engines`) e o HMAC usa `node:crypto`. Nenhuma dependência nova.
 - **Redirects não são seguidos** (`redirect: 'manual'`): uma resposta 3xx conta como falha. Isso impede que um redirecionamento leve a entrega para uma URL `http` e contorne a exigência de HTTPS ([09:23] Sofia).
@@ -308,7 +308,7 @@ moverParaDLQ(evento, código):
    - a linha da DLQ recebe `replayedAt = now()` e `replayedById = req.user.id`.
 5. Log `webhook_dlq_replayed` com `userId`, `deadLetterId` e `eventId`. Isso cumpre a auditoria pedida ([09:36] Sofia).
 
-**🔧 Escolhas do replay:**
+**[ESCOLHA] Escolhas do replay:**
 
 - **O contador zera:** o evento ganha um novo ciclo completo de 5 retentativas.
 - **O `eventId` é mantido:** é o mesmo evento, e o cliente consegue deduplicar ([ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md)).
@@ -371,7 +371,7 @@ Response `201 Created`. A secret é gerada pelo sistema e devolvida ([09:31] Mar
 | 401 | Token ausente ou inválido |
 | 404 | `WEBHOOK_CUSTOMER_NOT_FOUND` |
 
-**🔧 Detalhes do cadastro:**
+**[ESCOLHA] Detalhes do cadastro:**
 
 - A secret tem 32 bytes aleatórios (`crypto.randomBytes`), em hex.
 - A secret aparece **somente** nesta resposta e na rotação (CONTRATO-05). Nunca é listada nem logada.
@@ -435,7 +435,7 @@ Response `200 OK`: mesmo formato de item do CONTRATO-02.
 | 401 | Não autenticado |
 | 404 | `WEBHOOK_NOT_FOUND` (inexistente ou deletado) |
 
-**🔧 Semântica:** a mudança de `events` ou de `url` vale **apenas para eventos futuros**. Os eventos já enfileirados mantêm o filtro e o snapshot do momento da inserção ([ADR-007](adrs/ADR-007-payload-snapshot-e-filtro-na-insercao.md)). Para eventos pendentes, o worker usa a URL atual do endpoint.
+**[ESCOLHA] Semântica:** a mudança de `events` ou de `url` vale **apenas para eventos futuros**. Os eventos já enfileirados mantêm o filtro e o snapshot do momento da inserção ([ADR-007](adrs/ADR-007-payload-snapshot-e-filtro-na-insercao.md)). Para eventos pendentes, o worker usa a URL atual do endpoint.
 
 #### FDD-CONTRATO-04: `DELETE /webhooks/:id`. Remover endpoint
 
@@ -454,11 +454,11 @@ Response `204 No Content`, sem corpo.
 | 401 | Não autenticado |
 | 404 | `WEBHOOK_NOT_FOUND` |
 
-**🔧 Semântica:** o endpoint deixa de receber eventos novos. Os eventos pendentes dele vão para a DLQ com `WEBHOOK_INACTIVE` quando o worker os pegar (FLUXO-03).
+**[ESCOLHA] Semântica:** o endpoint deixa de receber eventos novos. Os eventos pendentes dele vão para a DLQ com `WEBHOOK_INACTIVE` quando o worker os pegar (FLUXO-03).
 
 #### FDD-CONTRATO-05: `POST /webhooks/:id/rotate-secret`. Rotacionar secret
 
-([09:21] Sofia. O path é 🔧 escolha de implementação.)
+([09:21] Sofia. [ESCOLHA] O path é escolha de implementação.)
 
 ```http
 POST /api/v1/webhooks/b3e7c9d2-1f4a-4c8e-9a6b-5d2e8f1a7c30/rotate-secret
@@ -483,7 +483,7 @@ Response `200 OK`:
 **Semântica:**
 - A secret atual vira `previousSecret`, com `previousSecretExpiresAt = now() + 24h` ([09:21] Sofia).
 - Durante esse período, as entregas levam **duas assinaturas** (§6.2), para o cliente continuar validando com a secret antiga até migrar.
-- 🔧 Uma nova rotação dentro do período de 24h descarta a secret anterior, a mais antiga das duas.
+- [ESCOLHA] Uma nova rotação dentro do período de 24h descarta a secret anterior, a mais antiga das duas.
 
 #### FDD-CONTRATO-06: `GET /webhooks/:id/deliveries`. Histórico de entregas
 
@@ -570,10 +570,10 @@ X-Signature: sha256=5d41402abc4b2a76b9719d911017c592ae2b6f1c3e8d4f7a9b0c1d2e3f4a
 | `X-Event-Id` | UUID do evento. É o mesmo em retries, replays e em todos os endpoints do mesmo evento | [09:25] Diego |
 | `X-Webhook-Id` | id do endpoint cadastrado | [09:44] Sofia |
 | `X-Timestamp` | Instante **do envio** (ISO 8601). Permite detectar replay attack | [09:44] Diego |
-| `X-Signature` | `sha256=<hex>` = HMAC-SHA256(secret, corpo bruto). Durante a rotação, leva dois valores separados por vírgula: `sha256=<hex_nova>,sha256=<hex_antiga>` | [09:22] Sofia; o formato é 🔧 |
+| `X-Signature` | `sha256=<hex>` = HMAC-SHA256(secret, corpo bruto). Durante a rotação, leva dois valores separados por vírgula: `sha256=<hex_nova>,sha256=<hex_antiga>` | [09:22] Sofia; o formato é [ESCOLHA] |
 
 **Assinatura:**
-- O HMAC é calculado **somente sobre o corpo bruto** enviado ([09:22] Sofia). 🔧 O `X-Timestamp` não entra na assinatura.
+- O HMAC é calculado **somente sobre o corpo bruto** enviado ([09:22] Sofia). [ESCOLHA] O `X-Timestamp` não entra na assinatura.
 - O cliente deve recalcular o HMAC sobre os bytes recebidos e comparar em tempo constante.
 
 **Resposta esperada do cliente:** qualquer 2xx dentro de 10s. O corpo da resposta é ignorado e só fica guardado, truncado, no histórico de entregas.
@@ -648,7 +648,7 @@ Esses códigos não viram resposta HTTP. Ficam em `webhook_deliveries.errorCode`
 | `WEBHOOK_INACTIVE` | → DLQ direto | O endpoint foi desativado ou removido com eventos pendentes |
 | `WEBHOOK_SECRET_REQUIRED` | → DLQ direto | O endpoint está sem secret, um estado inválido que não deveria acontecer. Envio sem assinatura é proibido ([09:20] Sofia) |
 
-🔧 O payload acima de 64 KB é rejeitado **no worker**, não na inserção. Assim o limite nunca bloqueia uma mudança de status, e o evento continua registrado na DLQ como evidência.
+[ESCOLHA] O payload acima de 64 KB é rejeitado **no worker**, não na inserção. Assim o limite nunca bloqueia uma mudança de status, e o evento continua registrado na DLQ como evidência.
 
 ## 8. Observabilidade
 
@@ -670,13 +670,13 @@ Logger Pino compartilhado:
 | `webhook_moved_to_dlq` | warn | `deadLetterId`, `eventId`, `webhookId`, `failureCode`, `attempts` |
 | `webhook_dlq_replayed` | info | `deadLetterId`, `eventId`, `userId` (auditoria, [09:36] Sofia) |
 | `webhook_secret_rotated` | info | `webhookId`, `userId`. **Nunca a secret** |
-| `webhook_worker_stats` | info | `pendingDue`, `oldestPendingAgeMs`, `dlqUnreplayed`. 🔧 Emitido a cada 60s |
+| `webhook_worker_stats` | info | `pendingDue`, `oldestPendingAgeMs`, `dlqUnreplayed`. [ESCOLHA] Emitido a cada 60s |
 
 ### 8.2 Métricas
 
 Derivadas dos logs e de consultas SQL. Não há endpoint `/metrics`.
 
-| Métrica | Fonte | Meta / alerta 🔧 |
+| Métrica | Fonte | Meta / alerta [ESCOLHA] |
 | --- | --- | --- |
 | **Latência da primeira entrega** (`latencyMs` = envio − `createdAt` da outbox, quando `attempt = 1`) | log `webhook_delivery_succeeded` | p95 < 10s ([09:02] Marcos) |
 | **Backlog vencido** (`pendingDue`) e **idade do pendente mais antigo** | `webhook_worker_stats` | Idade > 10s de forma sustentada indica worker parado ou lento |
@@ -703,7 +703,7 @@ Não há tracing distribuído no projeto, e este documento não introduz um. A r
 | Crash do worker | Ao iniciar, as linhas em `PROCESSING` voltam para `PENDING`. Pode haver reenvio, coberto pelo at-least-once | [ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
 | Worker fora do ar | Os eventos se acumulam como `PENDING` sem perda e são processados na volta, em ordem de `createdAt` | [ADR-001](adrs/ADR-001-outbox-no-mysql.md) |
 | Shutdown gracioso | SIGTERM interrompe novos ciclos, espera os envios em andamento (até 10s) e chama `prisma.$disconnect()` | Padrão de `src/server.ts` |
-| Falha do banco no ciclo | O erro é logado e o próximo ciclo roda normalmente em 2s. O worker não encerra | 🔧 |
+| Falha do banco no ciclo | O erro é logado e o próximo ciclo roda normalmente em 2s. O worker não encerra | [ESCOLHA] |
 
 **Limitações aceitas** (RFC Q6 e Q7):
 - A ordem por pedido vale só sem falhas: um evento em retentativa pode chegar depois do evento seguinte do mesmo pedido.

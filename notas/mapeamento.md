@@ -2,7 +2,7 @@
 
 > Notas de trabalho (insumo para ADRs, RFC, FDD, PRD e Tracker). Toda linha tem origem:
 > `[hh:mm] Nome` para a transcrição ou `caminho:linha` para o código.
-> Itens marcados com ⚠️ são ambiguidades/lacunas — **não inventar**, decidir conscientemente ou registrar como questão em aberto.
+> Itens marcados com [ATENCAO] são ambiguidades/lacunas — **não inventar**, decidir conscientemente ou registrar como questão em aberto.
 
 ---
 
@@ -61,9 +61,9 @@ Dentro de um único `this.prisma.$transaction(async (tx) => { ... })`:
 6. `tx.orderStatusHistory.create({ fromStatus, toStatus, changedById, reason })`
 7. recarrega o pedido e retorna
 
-➡️ **Ponto de inserção**: entre o passo 6 e o 7, `await publishWebhookEvent(tx, order, from, to)` ([09:41] Bruno). Falha na inserção → exceção → rollback de tudo ([09:40] Bruno).
+[NOTA] **Ponto de inserção**: entre o passo 6 e o 7, `await publishWebhookEvent(tx, order, from, to)` ([09:41] Bruno). Falha na inserção → exceção → rollback de tudo ([09:40] Bruno).
 
-⚠️ `create()` (`order.service.ts:50-124`) também grava histórico (`null → PENDING`), mas **a reunião só fala de `changeStatus`**. Não incluir evento na criação sem decisão — registrar como fora de escopo ou questão em aberto.
+[ATENCAO] `create()` (`order.service.ts:50-124`) também grava histórico (`null → PENDING`), mas **a reunião só fala de `changeStatus`**. Não incluir evento na criação sem decisão — registrar como fora de escopo ou questão em aberto.
 
 ### A5. Erros
 
@@ -75,8 +75,8 @@ Dentro de um único `this.prisma.$transaction(async (tx) => { ... })`:
 | Barrel de exports | `src/shared/errors/index.ts` |
 | Códigos ad hoc via parâmetro `code`: `INACTIVE_PRODUCT`, `INVALID_ORDER_STATE_FOR_DELETE` | `src/modules/orders/order.service.ts:70,187` |
 
-➡️ Padrão para `WEBHOOK_*`: subclasses de `NotFoundError`/`ConflictError`/`UnprocessableEntityError`/`BadRequestError` ou uso do parâmetro `code`.
-⚠️ `NotFoundError` tem código fixo `NOT_FOUND` (não aceita `code`) → `WEBHOOK_NOT_FOUND` exige subclasse de `AppError` com 404 ou estender o construtor. Decidir no FDD sem alterar o código existente (só criar classes novas no módulo).
+[NOTA] Padrão para `WEBHOOK_*`: subclasses de `NotFoundError`/`ConflictError`/`UnprocessableEntityError`/`BadRequestError` ou uso do parâmetro `code`.
+[ATENCAO] `NotFoundError` tem código fixo `NOT_FOUND` (não aceita `code`) → `WEBHOOK_NOT_FOUND` exige subclasse de `AppError` com 404 ou estender o construtor. Decidir no FDD sem alterar o código existente (só criar classes novas no módulo).
 
 ### A6. Middlewares
 
@@ -94,7 +94,7 @@ Dentro de um único `this.prisma.$transaction(async (tx) => { ... })`:
 
 `src/shared/logger/index.ts` — Pino, `base: { service: 'order-management-api', env }`, timestamp ISO, `redact` em `authorization`, `cookie`, `*.password`, `*.passwordHash`, `*.token`, `*.accessToken`.
 
-⚠️ `secret` **não** está nos redact paths. O FDD deve exigir que o módulo nunca logue a secret (ou incluir o path na configuração do logger do worker). Isso vem do código + preocupação da reunião ([09:22] Diego sobre secret vazada em log), não é requisito literal.
+[ATENCAO] `secret` **não** está nos redact paths. O FDD deve exigir que o módulo nunca logue a secret (ou incluir o path na configuração do logger do worker). Isso vem do código + preocupação da reunião ([09:22] Diego sobre secret vazada em log), não é requisito literal.
 
 ### A8. Modelo de dados (Prisma)
 
@@ -106,7 +106,7 @@ Dentro de um único `this.prisma.$transaction(async (tx) => { ... })`:
 - Convenção: models PascalCase + `@@map("snake_case")`, `@@index` explícitos
 - Migração inicial: `prisma/migrations/20260519182739_init/migration.sql`
 
-Novas tabelas (da reunião): `webhook_endpoints` (config), `webhook_outbox`, `webhook_dead_letter`, + histórico de entregas (`webhook_deliveries`, ⚠️ nome não definido na reunião, só o endpoint `GET /webhooks/:id/deliveries`).
+Novas tabelas (da reunião): `webhook_endpoints` (config), `webhook_outbox`, `webhook_dead_letter`, + histórico de entregas (`webhook_deliveries`, [ATENCAO] nome não definido na reunião, só o endpoint `GET /webhooks/:id/deliveries`).
 
 ### A9. Testes
 
@@ -199,7 +199,7 @@ Decisões secundárias (candidatas a ADR extra ou só FDD):
 | RNF12 | Estimativa: 3 sprints (outbox+DLQ 1; worker+retry 1; CRUD+deliveries ½; integração+E2E ½; HMAC/schemas extra) | [09:46] Larissa, [09:47] Larissa |
 | RNF13 | Cliente deve estar preparado para receber duplicados (documentar no portal do dev) | [09:24] Diego, [09:26] Marcos |
 
-### B5. Fora de escopo — descartado/adiado (⚠️ nunca virar requisito)
+### B5. Fora de escopo — descartado/adiado ([ATENCAO] nunca virar requisito)
 
 | # | Item | Status | Fonte |
 | --- | --- | --- | --- |
@@ -230,7 +230,7 @@ Decisões secundárias (candidatas a ADR extra ou só FDD):
 | Q4 | Política de arquivamento/retenção da outbox (~30 dias) | [09:08] Diego |
 | Q5 | Endurecimento de permissões do CRUD | [09:37] Sofia |
 
-### B7. Ambiguidades e lacunas ⚠️ (decidir sem inventar)
+### B7. Ambiguidades e lacunas [ATENCAO] (decidir sem inventar)
 
 1. **"5 tentativas" vs 5 intervalos**: a progressão 1m/5m/30m/2h/12h tem 5 esperas, e a "última tentativa" vem ~15h após a primeira falha ([09:17] Diego). Isso sugere 1 envio inicial + 5 retries. Escolher uma interpretação e aplicar a mesma em todos os docs.
 2. **Uma linha de outbox por evento ou por (evento × webhook)?** Um customer pode ter vários endpoints (`X-Webhook-Id` existe por isso, [09:44] Sofia). Afeta a semântica do `X-Event-Id` ("único por evento", [09:25] Diego). Não foi decidido.

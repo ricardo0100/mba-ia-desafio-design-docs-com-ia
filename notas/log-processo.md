@@ -92,7 +92,7 @@ FDD gerado com cerca de 5.500 palavras:
 - 15 critérios de aceite técnicos;
 - seção de integração com 20 arquivos reais.
 
-Toda escolha não decidida na reunião ficou marcada com 🔧.
+Toda escolha não decidida na reunião ficou marcada com [ESCOLHA].
 
 Problemas encontrados durante a geração e corrigidos no próprio documento:
 - **`WEBHOOK_INVALID_URL` vs validação Zod:** a Sofia disse que a regra de HTTPS fica no schema Zod ([09:23]), mas o `validate` middleware converte qualquer `ZodError` em `VALIDATION_ERROR`. Para não contradizer a reunião nem alterar o middleware, o código `WEBHOOK_INVALID_URL` vai em `details[].message`.
