@@ -48,6 +48,7 @@ Opção escolhida: worker em processo separado, com polling a cada 2 segundos e 
 - Tamanho do lote de leitura. Diego disse apenas "batch pequeno" [09:08] Diego, sem definir um valor.
 - Como o estado "processando" evita que um evento seja lido duas vezes, e como recuperar eventos "processando" órfãos após queda ou reinício do worker. O estado existe na outbox [09:08] Diego, mas o comportamento no shutdown e a recuperação não foram discutidos.
 - As chamadas HTTP de um lote são feitas uma de cada vez ou várias ao mesmo tempo dentro do mesmo processo? A reunião não definiu. Fazer em paralelo reduziria o bloqueio por cliente lento (ver Consequências negativas), mas precisa preservar a ordem por `order_id` [09:13] Larissa, por exemplo mantendo sequenciais os eventos de um mesmo pedido. Fica como questão para a revisão do RFC.
+- Eventos posteriores de um pedido com evento em retry são retidos ou seguem normalmente? Ver questão correspondente no [ADR-003](ADR-003-retry-com-backoff-e-dlq.md).
 
 ## Prós e Contras das Alternativas
 
@@ -72,7 +73,7 @@ Opção escolhida: worker em processo separado, com polling a cada 2 segundos e 
 
 - O intervalo de polling consome no máximo 2 segundos do orçamento de 10 segundos considerado "tempo real" [09:10] Larissa, [09:02] Marcos. Essa folga vale enquanto os endpoints dos clientes respondem rápido; com clientes lentos, ver a primeira consequência negativa.
 - O ciclo de vida do worker fica independente da API, e o processo reaproveita o banco e a stack existentes [09:11] Diego.
-- Cada cliente recebe os eventos de um mesmo pedido em ordem, que é o que os clientes pedem [09:14] Marcos.
+- Cada cliente recebe os eventos de um mesmo pedido em ordem, que é o que os clientes pedem [09:14] Marcos, com a ressalva de que um evento em retry ou reprocessado da DLQ pode chegar depois de eventos posteriores do mesmo pedido (ver Consequências negativas e [ADR-003](ADR-003-retry-com-backoff-e-dlq.md)).
 
 ### Negativas
 
@@ -80,6 +81,7 @@ Opção escolhida: worker em processo separado, com polling a cada 2 segundos e 
 - O sistema passa a ter um segundo processo, com entry-point, script e `PrismaClient` próprios [09:11] Larissa [09:30] Bruno.
 - Subir mais de um worker quebra a garantia de ordem por pedido [09:12] Diego. A operação precisa saber disso.
 - Não há ordenação global, e isso é uma limitação conhecida [09:13] Larissa.
+- **A ordem por pedido não se mantém durante retries.** Ela vem da leitura em ordem de `created_at` [09:12] Diego, mas um evento que falha volta só depois do backoff [09:17] Diego, e eventos posteriores do mesmo pedido podem passar na frente. Como tratar isso não foi decidido; está em aberto no [ADR-003](ADR-003-retry-com-backoff-e-dlq.md). A reunião não discutiu esse efeito; ele foi identificado na revisão deste ADR.
 - Escalar horizontalmente não está resolvido. Diego citou partição por `order_id` ou lock pessimista como caminhos possíveis, mas disse que "isso é problema do futuro, não agora" [09:13] Diego. Nenhuma decisão foi tomada sobre isso.
 
 ### Trade-off

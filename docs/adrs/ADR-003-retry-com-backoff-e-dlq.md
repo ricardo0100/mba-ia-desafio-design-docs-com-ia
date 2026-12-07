@@ -7,7 +7,7 @@
 
 ## Status
 
-Aceito. Decidido na reunião técnica: "Decidido: 5 tentativas, backoff 1m/5m/30m/2h/12h" [09:17] Larissa. Data da reunião: quinta-feira (a data completa não consta na transcrição). A semântica de contagem de tentativas descrita em "Decisão" é uma interpretação, pendente de confirmação na revisão do RFC.
+Aceito. Decidido na reunião técnica: "Decidido: 5 tentativas, backoff 1m/5m/30m/2h/12h" [09:17] Larissa. A semântica de contagem de tentativas descrita em "Decisão" é uma interpretação, pendente de confirmação na revisão do RFC.
 
 ## Contexto
 
@@ -33,6 +33,7 @@ Decidido o seguinte:
 - O que o replay faz com o histórico de tentativas do evento (zera, preserva ou acumula)?
 - Como representar a agenda do próximo retry e o estado "falhou" na outbox; a modelagem de colunas não foi discutida.
 - Confirmação da semântica de 6 chamadas HTTP (item 2) na revisão do RFC.
+- Enquanto um evento de um pedido aguarda retry, os eventos seguintes do mesmo pedido são retidos ou enviados normalmente? A reunião não discutiu. Reter preserva a ordem por `order_id` ([ADR-002](ADR-002-worker-separado-em-polling.md)), mas trava o pedido durante o backoff (até ~14,6 h no pior caso); enviar normalmente mantém a latência, mas entrega fora de ordem (ver Consequências negativas).
 
 ## Alternativas Consideradas
 
@@ -57,6 +58,7 @@ Também foi considerado marcar o evento como "failed" na própria outbox, em vez
 - Cada evento pode gerar até 6 chamadas HTTP ao endpoint do cliente (interpretação a confirmar), o que aumenta a carga sobre um cliente já instável.
 - Mais uma tabela e um endpoint administrativo para manter, além da movimentação outbox, DLQ e outbox no replay.
 - O reprocessamento da DLQ é manual: exige ação de um ADMIN [09:18] Diego.
+- **Retry pode quebrar a ordem por pedido.** A ordem por `order_id` assume processamento na sequência de `created_at` [09:12] Diego. Com backoff, um evento que falhou só volta após 1 minuto ou mais [09:17] Diego, e eventos posteriores do mesmo pedido podem ser entregues antes dele (ex.: `PAID` falha e entra em retry, `SHIPPED` é entregue, `PAID` chega depois). O mesmo vale para o replay da DLQ, que recoloca um evento antigo na outbox [09:18] Diego. A reunião não discutiu esse efeito; ele foi identificado na revisão deste ADR e fica como questão em aberto.
 - Os pontos em aberto acima (X-Event-Id no replay, histórico de tentativas, modelagem) ainda precisam de decisão.
 
 **Trade-off explícito:** aceitamos atraso de entrega de até cerca de 15 horas, mais chamadas por evento e um passo manual de recuperação, em troca de tolerar indisponibilidades longas dos clientes sem reter eventos para sempre e sem poluir a outbox principal. Marcos considerou a janela aceitável [09:17] Marcos.
