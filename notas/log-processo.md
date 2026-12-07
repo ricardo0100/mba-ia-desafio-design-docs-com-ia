@@ -99,3 +99,16 @@ Problemas encontrados durante a geração e corrigidos no próprio documento:
 - **Payload de 64 KB:** rejeitar na inserção faria a transação de `changeStatus` dar rollback, e um pedido deixaria de mudar de status por causa de um webhook. A rejeição foi movida para o worker (direto para a DLQ).
 - **Rotação de secret em webhook outbound:** "a antiga fica válida por 24h" só funciona se o envio levar as duas assinaturas, porque é o cliente quem valida. Daí `X-Signature` com dois valores durante a rotação.
 - **Risco novo, SSRF:** não foi discutido na reunião. Entrou só como item para a revisão de segurança, sem inventar requisito.
+
+## Iteração 8 — PRD
+
+O autor pediu o PRD direto, sem entrevista, para revisar depois. Padrões adotados: autor Ricardo, Marcos como dono do produto, as 12 seções do enunciado e só as metas numéricas citadas na reunião.
+
+Conteúdo:
+- 16 requisitos funcionais e 11 não funcionais, cada um com timestamp;
+- 5 objetivos: 4 com meta quantitativa (p95 < 10s, 3/3 clientes, 3 sprints, 100% dos eventos entregues ou na DLQ). A redução de polling ficou com "meta a definir", porque a reunião não deu número;
+- 9 itens fora de escopo com fonte;
+- 7 riscos com probabilidade, impacto e mitigação;
+- 11 critérios de aceitação no formato Dado/Quando/Então.
+
+Para manter a fronteira entre os documentos, o PRD descreve o comportamento em linguagem de produto (sem headers, códigos de erro nem tabelas) e aponta para os ADRs e para o FDD quando o leitor precisa do detalhe.
