@@ -1,7 +1,13 @@
 # ADR-002: Worker em processo separado com polling de 2s e ordenação por order_id (single-worker)
 
 **Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
-**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)  
+**ADRs relacionados:**
+
+- Depende de: [ADR-001](ADR-001-outbox-no-mysql.md) — Outbox transacional no MySQL dentro da transação de mudança de status
+- Usado por: [ADR-003](ADR-003-retry-com-backoff-e-dlq.md) — Política de retry com backoff, dead-letter em tabela separada e replay administrativo
+- Usado por: [ADR-006](ADR-006-contrato-http-do-webhook.md) — Contrato HTTP do webhook (payload enxuto, headers e timeout de 10s)
+- Relacionado a: [ADR-007](ADR-007-reuso-dos-padroes-do-projeto.md) — Reuso dos padrões do projeto no módulo webhooks
 
 > **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 

@@ -1,7 +1,13 @@
 # ADR-006: Contrato HTTP do webhook (payload enxuto, headers e timeout de 10s)
 
 **Data da decisão:** reunião técnica de quinta-feira, 09:00 (a transcrição não registra a data de calendário)  
-**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)
+**Decisores:** Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Eng. Segurança)  
+**ADRs relacionados:**
+
+- Depende de: [ADR-001](ADR-001-outbox-no-mysql.md) — Outbox transacional no MySQL dentro da transação de mudança de status
+- Depende de: [ADR-002](ADR-002-worker-separado-em-polling.md) — Worker em processo separado com polling de 2s e ordenação por order_id (single-worker)
+- Relacionado a: [ADR-004](ADR-004-entrega-at-least-once-com-x-event-id.md) — Entrega at-least-once com idempotência no cliente via X-Event-Id
+- Relacionado a: [ADR-005](ADR-005-autenticacao-hmac-sha256-por-endpoint.md) — Assinatura HMAC-SHA256 com secret única por endpoint e rotação com grace period de 24h
 
 > **Nota:** o módulo WEBHOOKS é **planejado** e ainda não existe no código. Afirmações sobre a reunião citam `[hh:mm] Nome` de [`TRANSCRICAO.md`](../../TRANSCRICAO.md); caminhos de arquivo citados existem no repositório, salvo quando marcados como "(planejado)".
 
