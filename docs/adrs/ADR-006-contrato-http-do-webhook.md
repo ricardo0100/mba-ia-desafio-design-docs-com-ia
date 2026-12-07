@@ -51,7 +51,7 @@ Não houve discussão de outros valores de timeout nem de alternativas para os n
 ### Negativas
 
 - O cliente que precisar de detalhes, como os itens, precisa fazer uma segunda chamada a `GET /orders/:id` [09:43] Diego.
-- Clientes passam a depender dos nomes de campos e headers; alterações futuras seriam breaking changes (consequência do contrato externo, derivada de [09:40] Marcos).
+- O contrato será publicado aos clientes no portal de desenvolvedor para que integrem via API [09:40] Marcos, e a semântica at-least-once será documentada ali em destaque [09:26] Marcos. A partir daí os clientes dependem dos nomes de campos e headers, e alterá-los passa a ser breaking change.
 - A estratégia de versionamento do `event_type` e do payload não foi discutida e permanece em aberto.
 - Clientes cuja resposta demore mais de 10 s terão a entrega tratada como falha, mesmo que processem o evento, o que reforça a necessidade de deduplicação por `X-Event-Id` [09:42] Diego, [09:25] Diego.
 
