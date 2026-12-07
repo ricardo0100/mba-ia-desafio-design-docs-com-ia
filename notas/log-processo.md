@@ -75,3 +75,27 @@ RFC gerado em nível de arquitetura (~1.900 palavras, dentro de 2 a 4 páginas),
 Payloads, códigos de status e erros ficaram fora do RFC e foram para o FDD, para não duplicar conteúdo. Um script validou todos os pares `[hh:mm] Nome` contra a transcrição, os caminhos de arquivo e os links para os ADRs.
 
 Para revisão do autor: probabilidade e impacto dos riscos foram atribuídos pela IA, porque a reunião não deu essas notas.
+
+## Iteração 7 — FDD
+
+Antes do FDD, o autor perguntou se o reprocessamento manual estava no escopo. Estava ([09:18] Diego, [09:36] Sofia), mas a reunião não detalhou 5 pontos. O autor aprovou as recomendações:
+- o replay zera o contador de tentativas;
+- o `eventId` é mantido;
+- a linha da DLQ é marcada, não apagada;
+- a auditoria é feita por log Pino + `replayedById`;
+- replay para endpoint inativo é recusado.
+
+FDD gerado com cerca de 5.500 palavras:
+- 6 fluxos;
+- 8 contratos (7 endpoints + a requisição outbound) com request, response e status codes;
+- 12 códigos `WEBHOOK_*`, separados entre erros de API e códigos internos de entrega;
+- 15 critérios de aceite técnicos;
+- seção de integração com 20 arquivos reais.
+
+Toda escolha não decidida na reunião ficou marcada com 🔧.
+
+Problemas encontrados durante a geração e corrigidos no próprio documento:
+- **`WEBHOOK_INVALID_URL` vs validação Zod:** a Sofia disse que a regra de HTTPS fica no schema Zod ([09:23]), mas o `validate` middleware converte qualquer `ZodError` em `VALIDATION_ERROR`. Para não contradizer a reunião nem alterar o middleware, o código `WEBHOOK_INVALID_URL` vai em `details[].message`.
+- **Payload de 64 KB:** rejeitar na inserção faria a transação de `changeStatus` dar rollback, e um pedido deixaria de mudar de status por causa de um webhook. A rejeição foi movida para o worker (direto para a DLQ).
+- **Rotação de secret em webhook outbound:** "a antiga fica válida por 24h" só funciona se o envio levar as duas assinaturas, porque é o cliente quem valida. Daí `X-Signature` com dois valores durante a rotação.
+- **Risco novo, SSRF:** não foi discutido na reunião. Entrou só como item para a revisão de segurança, sem inventar requisito.
