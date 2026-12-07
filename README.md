@@ -34,6 +34,7 @@ Essas lacunas existem porque o enunciado exige um FDD "acionável o suficiente p
 7. PRD              consolidação em linguagem de produto
 8. Tracker          325 linhas, validado por script
 9. README           este documento
+10. Validação final checklist do enunciado + revisão manual → ajustes
 ```
 
 **Ordem.** Segui a ordem sugerida no enunciado: decisões primeiro (ADRs), depois a proposta (RFC), o detalhamento (FDD), a consolidação de produto (PRD) e a rastreabilidade (Tracker). No meio do caminho cheguei a pedir o PRD antes da hora. A IA mostrou onde a ordem estava descrita no enunciado, e retomei a sequência.
@@ -86,7 +87,7 @@ A regra foi aplicada retroativamente em todos os arquivos (o emoji de ferramenta
 
 ## Iterações e ajustes
 
-Foram **9 iterações principais**, com um commit para cada documento e outros três para ajustes de revisão. As correções mais relevantes:
+Foram **10 iterações principais**, cada uma registrada em commits no histórico do git. As correções mais relevantes:
 
 | # | O que a IA gerou de errado ou superficial | Como foi corrigido |
 | --- | --- | --- |
@@ -98,6 +99,8 @@ Foram **9 iterações principais**, com um commit para cada documento e outros t
 | 6 | **Escolhas do autor misturadas com decisões da reunião** | Criei o marcador `[ESCOLHA]` nos documentos e no tracker (30 linhas, 9%). As questões em aberto do RFC foram separadas em "da reunião" (Q1 a Q5) e "surgidas na análise" (Q6 a Q9) |
 | 7 | **Inconsistência no repositório base.** `docs/adrs/README.md` sugeria nomes no formato `0001-...` | Reescrito como índice no padrão `ADR-NNN-...` exigido pelo enunciado |
 | 8 | **Uso de emojis** como marcadores | Substituídos por `[ESCOLHA]`, `[ATENCAO]` e `[NOTA]` em todos os arquivos |
+| 9 | **Datas inventadas que contradiziam o próprio PRD.** Os documentos estavam datados de 6 de dezembro, mas o PRD fixava como meta entregar até o fim de novembro, e a transcrição não informa a data | Encontrado na validação final. Os metadados passaram a dizer "Semana da reunião técnica (a transcrição não informa a data)", e os exemplos JSON ganharam uma data neutra |
+| 10 | **Decisão do autor apresentada como fato.** O FDD especificava remoção lógica (soft delete) de webhook, mas a reunião só disse "DELETE pra remover" | Na validação final, perguntei se o enunciado permitia as escolhas `[ESCOLHA]`. Classificamos as escolhas por risco. O soft delete virou proposta a validar, como questão Q9 do RFC, e o README ganhou o parágrafo que explica a convenção |
 
 O detalhe de cada iteração está em [notas/log-processo.md](notas/log-processo.md).
 
@@ -123,7 +126,7 @@ O detalhe de cada iteração está em [notas/log-processo.md](notas/log-processo
 │       └── ADR-007-payload-snapshot-e-filtro-na-insercao.md
 └── notas/                        ← material de trabalho (evidência do processo)
     ├── mapeamento.md             ← mapeamento do código e da transcrição, ambiguidades, decisões do autor
-    └── log-processo.md           ← registro das 9 iterações
+    └── log-processo.md           ← registro das 10 iterações
 ```
 
 **Ordem sugerida de leitura:**
