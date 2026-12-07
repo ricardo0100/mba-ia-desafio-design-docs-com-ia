@@ -273,7 +273,7 @@ Decisões secundárias (candidatas a ADR extra ou só FDD):
 | --- | --- | --- | --- |
 | I1 | "5 tentativas" | 1 envio inicial + 5 retentativas (6 envios); esperas 1m/5m/30m/2h/12h ≈ 14h36 | [09:15] Diego, [09:17] Diego |
 | I2 | Granularidade da outbox | 1 linha por (evento × webhook); mesmo `event_id` em todas as linhas do mesmo evento | [09:34] Bruno, [09:25] Diego, [09:44] Sofia, [09:52] Larissa |
-| I3 | Evento na criação do pedido | Fora de escopo; só transições via `changeStatus` | [09:40] Bruno, [09:48] Larissa |
+| I3 | Evento na criação do pedido | Fora de escopo; só transições via `changeStatus` (**confirmado pelo autor**) | [09:40] Bruno, [09:48] Larissa |
 | I4 | Escopo da assinatura | HMAC só sobre o corpo; `X-Timestamp` não assinado | [09:22] Sofia, [09:44] Diego |
 | I5 | Formato do `X-Signature` | `sha256=<hex>` (escolha de implementação) | — |
 | I6 | Classificação da resposta | 2xx = sucesso; não-2xx, timeout e erro de rede = falha que entra em retry | [09:42] Diego |

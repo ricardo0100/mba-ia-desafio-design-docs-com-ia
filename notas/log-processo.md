@@ -62,3 +62,16 @@ Ajustes no ADR-002:
 - decisão 4 restringida a "entregas sem falha".
 
 Pendente: o RFC deve incluir a questão em aberto da ordem com retentativa; o FDD deve detalhar o algoritmo, o teto de concorrência e o tamanho do lote.
+
+## Iteração 6 — RFC
+
+Q9 confirmada pelo autor: o evento de criação do pedido fica fora do escopo.
+
+RFC gerado em nível de arquitetura (~1.900 palavras, dentro de 2 a 4 páginas), com:
+- 7 alternativas descartadas, cada uma com trade-off e timestamp;
+- 8 questões em aberto: 5 da reunião (Q1–Q5) e 3 surgidas na análise (Q6–Q8), separadas para não atribuir à reunião o que ela não disse;
+- tabela "Garantias e limites", que deixa explícito o escopo real da meta de 10s e da ordem por pedido.
+
+Payloads, códigos de status e erros ficaram fora do RFC e foram para o FDD, para não duplicar conteúdo. Um script validou todos os pares `[hh:mm] Nome` contra a transcrição, os caminhos de arquivo e os links para os ADRs.
+
+Para revisão do autor: probabilidade e impacto dos riscos foram atribuídos pela IA, porque a reunião não deu essas notas.
