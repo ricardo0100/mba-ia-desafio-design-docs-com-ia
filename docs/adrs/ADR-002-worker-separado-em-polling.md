@@ -44,8 +44,8 @@ O uso de múltiplos workers em paralelo foi mencionado como evolução futura, n
 Opção escolhida: worker em processo separado, com polling a cada 2 segundos e um único worker, porque atende o requisito de "abaixo de 10 segundos" sem infraestrutura adicional [09:09] Diego [09:10] Marcos.
 
 - Polling em loop: a cada 2 segundos busca os eventos pendentes mais antigos, processa e marca [09:09] Diego. Larissa registrou que a latência mínima será de 2 segundos no pior caso e que isso foi aceito [09:10] Larissa. Marcos confirmou: "2 segundos serve, perfeito" [09:10] Marcos.
-- Processo separado da API, "não dentro da mesma instância da API" [09:11] Diego. Será uma entry-point nova, análoga a `src/server.ts`: um `src/worker.ts` e um script "npm run worker" [09:11] Larissa. Continua sendo o mesmo banco e a mesma stack [09:11] Diego.
-- Localização da lógica: `src/worker.ts` como entry separada, com a lógica de processamento dentro do módulo, em `src/modules/webhooks/webhook.worker.ts` ou `webhook.processor.ts` [09:28] Bruno. A reunião não escolheu entre os dois nomes.
+- Processo separado da API, "não dentro da mesma instância da API" [09:11] Diego. Será uma entry-point nova, análoga a `src/server.ts`: um `src/worker.ts` (novo) e um script "npm run worker" (novo) [09:11] Larissa. Continua sendo o mesmo banco e a mesma stack [09:11] Diego.
+- Localização da lógica: `src/worker.ts` (novo) como entry separada, com a lógica de processamento dentro do módulo, em `src/modules/webhooks/webhook.worker.ts` ou `webhook.processor.ts` (novos) [09:28] Bruno. A reunião não escolheu entre os dois nomes.
 - Conexão com o banco: o worker usa um `PrismaClient` separado. "PrismaClient é por processo", com a mesma `DATABASE_URL` e instância nova por ser outro processo Node [09:30] Bruno.
 - Ordenação: com um único worker, o processamento segue `created_at` da outbox, o que dá ordenação implícita por `order_id` [09:12] Diego. Foi "documentada como limitação conhecida": não há garantia de ordenação global, só por `order_id` e enquanto houver um único worker [09:13] Larissa.
 
