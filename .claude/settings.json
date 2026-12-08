@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "fullcycle-claude-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "devfullcycle/claude-mkt-place"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "adrs-management@fullcycle-claude-marketplace": true
+  }
+}
