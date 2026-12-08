@@ -42,12 +42,12 @@ flowchart LR
 | Componente | Papel | Decisão |
 | --- | --- | --- |
 | **Publicação do evento** | `changeStatus` chama uma função que recebe o `tx` da transação e grava o evento na outbox. Só grava se algum webhook do customer quiser aquele status, e grava o payload já renderizado (snapshot) `[09:41] Bruno`, `[09:34] Bruno`, `[09:52] Larissa` | [ADR-001](adrs/ADR-001-outbox-no-mysql.md) |
-| **Worker** | Novo entry-point (`src/worker.ts`, planejado) com `PrismaClient` próprio, mesmo banco. Polling de 2s, uma única instância, processamento em ordem de criação `[09:09] Diego`, `[09:11] Larissa`, `[09:30] Bruno` | [ADR-002](adrs/ADR-002-worker-separado-em-polling.md) |
+| **Worker** | Novo entry-point (`src/worker.ts`, novo) com `PrismaClient` próprio, mesmo banco. Polling de 2s, uma única instância, processamento em ordem de criação `[09:09] Diego`, `[09:11] Larissa`, `[09:30] Bruno` | [ADR-002](adrs/ADR-002-worker-separado-em-polling.md) |
 | **Retry e DLQ** | Backoff 1m/5m/30m/2h/12h; esgotado, o evento vai para uma tabela de dead letter; replay manual via endpoint restrito a ADMIN, com log de auditoria `[09:17] Larissa`, `[09:18] Diego`, `[09:36] Sofia` | [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) |
 | **Garantia de entrega** | At-least-once; cada evento leva um UUID em `X-Event-Id` para deduplicação no cliente `[09:26] Larissa` | [ADR-004](adrs/ADR-004-entrega-at-least-once-com-x-event-id.md) |
 | **Autenticidade** | HMAC-SHA256 do corpo, secret única por endpoint gerada pela plataforma, rotação com 24h de convivência entre secret antiga e nova `[09:22] Sofia` | [ADR-005](adrs/ADR-005-autenticacao-hmac-sha256-por-endpoint.md) |
 | **Contrato HTTP** | Payload JSON enxuto (sem itens), headers de identificação e assinatura, timeout de 10s `[09:43] Diego`, `[09:44] Diego`, `[09:42] Diego` | [ADR-006](adrs/ADR-006-contrato-http-do-webhook.md) |
-| **Módulo e padrões** | `src/modules/webhooks` no mesmo formato dos demais módulos; reuso de `AppError` com códigos `WEBHOOK_*`, Pino, error middleware, Zod e `requireRole` `[09:30] Larissa` | [ADR-007](adrs/ADR-007-reuso-dos-padroes-do-projeto.md) |
+| **Módulo e padrões** | `src/modules/webhooks/` (novo) no mesmo formato dos demais módulos; reuso de `AppError` com códigos `WEBHOOK_*`, Pino, error middleware, Zod e `requireRole` `[09:30] Larissa` | [ADR-007](adrs/ADR-007-reuso-dos-padroes-do-projeto.md) |
 
 ### 3.3 Superfície exposta aos clientes
 
@@ -90,12 +90,14 @@ A API ganha o cadastro e a gestão de webhooks por customer (criar, listar, edit
 | Q-11 | **Histórico de entregas.** O cliente quer ver as últimas 100 entregas com payload, resposta e tempo `[09:34] Marcos`, mas a reunião não definiu onde esse histórico é persistido nem nomeou a tabela de configuração | Modelagem de dados | [FDD](FDD.md) |
 | Q-12 | **Versionamento do payload e do `event_type`** | O contrato será público no portal `[09:40] Marcos` | [ADR-006](adrs/ADR-006-contrato-http-do-webhook.md) |
 
+Além dessas, o FDD lista nove pendências de implementação de menor alcance (P-01 a P-09), que também devem passar por esta revisão: tamanho do lote, recuperação de eventos órfãos, codificação da assinatura, evento na criação do pedido, nova rotação dentro das 24h, eventos de endpoint removido, listagem da DLQ, retenção do corpo de resposta e ferramenta de métricas e tracing. Ver [FDD, seção 13](FDD.md#13-pendências-específicas-deste-fdd).
+
 ## 6. Impacto e riscos
 
 **Impacto no sistema existente**
 
 - **Transação de mudança de status:** `changeStatus` passa a gravar na outbox (e a consultar os webhooks do customer para filtrar). Se essa gravação falhar, a mudança de status sofre rollback `[09:40] Bruno`; esse é o acoplamento aceito em troca da consistência `[09:41] Diego`.
-- **Operação:** um segundo processo (`npm run worker`, planejado) para implantar e monitorar, no mesmo banco `[09:11] Larissa`, `[09:11] Diego`. Mais de uma instância quebra a ordem por pedido `[09:12] Diego`.
+- **Operação:** um segundo processo (`npm run worker`, novo) para implantar e monitorar, no mesmo banco `[09:11] Larissa`, `[09:11] Diego`. Mais de uma instância quebra a ordem por pedido `[09:12] Diego`.
 - **Banco:** novas tabelas via migration Prisma; a outbox cresce até existir arquivamento (Q-05).
 - **Contrato externo:** payload e headers passam a ser públicos, documentados por Marcos no portal de desenvolvedor, inclusive a semântica at-least-once `[09:26] Marcos`, `[09:40] Marcos`.
 
